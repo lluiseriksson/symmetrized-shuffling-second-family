@@ -73,7 +73,7 @@ Let $\oddcols(\lambda)$ denote the number of odd-length columns in the Ferrers d
 \[
   b := \oddcols(\lambda), \qquad a := \frac{n - b}{2} \in \mathbb{Z}_{\ge 0}.
 \]
-Because the column lengths sum to $n$ and share the parity of $b$, $a$ is a nonnegative integer with $2a + b = n$. In \cite[Problem~5.5]{RSW2014} (labeled \texttt{prob:second-family-eigenvalues}), the authors remark that \eqref{eq:rsw-trace} does not manifestly show either the vanishing of $\gamma_{(2^k, 1^{n-2k}), \lambda}$ when $k < a$ (equivalently $\oddcols(\lambda) < n - 2k$) or the nonnegativity of $\gamma_{(2^k, 1^{n-2k}), \lambda}$, and ask for more explicit formulas for all $\lambda \vdash n$ and $k \ge a$. (The separate question in \cite{RSW2014} of classifying general commuting families of symmetrized shuffling operators is not addressed here.)
+Because the column lengths sum to $n$ and exactly $b$ of them are odd, $n \equiv b \pmod 2$, so $a$ is a nonnegative integer with $2a + b = n$. In \cite[Problem~5.5]{RSW2014} (labeled \texttt{prob:second-family-eigenvalues}), the authors remark that \eqref{eq:rsw-trace} does not manifestly show either the vanishing of $\gamma_{(2^k, 1^{n-2k}), \lambda}$ when $k < a$ (equivalently $\oddcols(\lambda) < n - 2k$) or the nonnegativity of $\gamma_{(2^k, 1^{n-2k}), \lambda}$, and ask for more explicit formulas for all $\lambda \vdash n$ and $k \ge a$. (The separate question in \cite{RSW2014} of classifying general commuting families of symmetrized shuffling operators is not addressed here.)
 
 \subsection{Definitions and Main Results}
 
@@ -301,7 +301,7 @@ Fix $A = \{a_1, \dots, a_a\} \in \mathcal{T}(\sigma)$ with complementary element
   = b!\,[t_1 \cdots t_a] \prod_{v \in [n]\setminus A} \Bigl(1 + \sum_{r=1}^a t_r\,\sgn(v - a_r)\Bigr)
   = b!\,\Psi_{[n]}(A),
 \]
-since extracting $t_1 \cdots t_a$ assigns a unique distinct $v_r \in [n] \setminus A$ to each $r \in [a]$. Multiplying by $a!$ and summing over $A \in \mathcal{T}(\sigma)$ yields
+since extracting $t_1 \cdots t_a$ assigns a unique distinct $v_r \in [n] \setminus A$ to each $r \in [a]$. Multiplying by $a!$ and $\eta_\sigma(A)$ gives $S_\sigma(A) = a!\,b!\,\eta_\sigma(A)\,\Psi_{[n]}(A)$, and summing over $A \in \mathcal{T}(\sigma)$ yields
 \begin{equation}\label{eq:thm3-delta}
   E_{(n-a, a)}(\sigma) = 2^a\,a!\,b!\,D([n], \sigma).
 \end{equation}
@@ -336,8 +336,8 @@ Since $x' \ne y$ and $x'$ is the immediate successor of $x$, we have $x < x' < y
 \begin{itemize}
   \item \emph{For $D$:} Fix $A' \in \mathcal{T}(\sigma')$ and write $H := \sum_{s \ne r} t_s \sgn_S(x, a_s)$. By consecutiveness of $x, x'$, we have $\sgn_S(v, x) = \sgn_S(v, x')$ for all $v \in S'$, and $\sgn_S(x', x) = +1$, $\sgn_S(x, x') = -1$. In $2^a(D(S, \sigma) - D(S, \tau))$:
   \begin{itemize}
-    \item The transversals selecting $a_r = y$ ($\eta_r = -1$ in both $\sigma$ and $\tau$) yield the same subset $A = A' \cup \{y\}$. The extra element in $S \setminus A$ is $x$ for $\sigma$ (carrying $1 + H - t_r$, since $\sgn_S(x, y) = -1$) and $x'$ for $\tau$ (carrying $1 + H - t_r$, since $\sgn_S(x', y) = -1$); all factors for $v \in S' \setminus A'$ agree. Thus they cancel.
-    \item The transversal $A' \cup \{x\}$ (in $\sigma$ only, $\eta_r = +1$, extra element $x'$ carrying $1 + H + t_r$) minus $A' \cup \{x'\}$ (in $\tau$ only, $\eta_r = +1$, extra element $x$ carrying $1 + H - t_r$) leaves all $v \in S' \setminus A'$ identical and contributes $+2t_r$, whose $[t_1 \cdots t_a]$-coefficient is $2\,\Psi_{S'}(A')$.
+    \item The transversals selecting $a_r = y$ ($\eta_r = -1$ in both $\sigma$ and $\tau$) yield the same subset $A = A' \cup \{y\}$, so both $x$ and $x'$ lie in $S \setminus A$ in both matchings, producing identical comparison polynomials and orientation weights; thus they cancel.
+    \item The transversal $A' \cup \{x\}$ (in $\sigma$ only, $\eta_r = +1$, with $x' \in S \setminus (A' \cup \{x\})$ carrying $1 + H + t_r$) minus $A' \cup \{x'\}$ (in $\tau$ only, $\eta_r = +1$, with $x \in S \setminus (A' \cup \{x'\})$ carrying $1 + H - t_r$) leaves all factors over $v \in S' \setminus A'$ identical and contributes $+2t_r$ multiplied by that common product, whose $[t_1 \cdots t_a]$-coefficient is $2\,\Psi_{S'}(A')$.
   \end{itemize}
   Summing over $A' \in \mathcal{T}(\sigma')$ and dividing by $2^a$ gives $D(S, \sigma) - D(S, \tau) = D(S', \sigma')$.
   \item \emph{For $C$:} The products $P_S(\sigma; t)$ and $P_S(\tau; t)$ agree on every elementary edge except $e = (x, x')$, where $\sigma$ carries $(1 + 2L + 2t_r)^{1/2}$ and $\tau$ carries $(1 + 2L)^{1/2}$ (with $L$ the sum of $t_s$ for $s \ne r$ covering $e$). In $\mathcal{R}_a$,
@@ -367,8 +367,8 @@ Observe that $\ell_S(\tilde{\sigma}) = \ell_S(\sigma) - 2 < \ell_S(\sigma)$ (wit
   \begin{itemize}
     \item $A = A'' \cup \{p, y\}$: $\eta_1\eta_2 = (+1)(-1) = -1$ in both $\sigma$ and $\tilde{\sigma}$, and $\Psi_S(A)$ is identical in both; they cancel.
     \item $A = A'' \cup \{x, x'\}$: $\eta_1\eta_2 = (-1)(+1) = -1$ in both $\sigma$ and $\tilde{\sigma}$, and $\Psi_S(A)$ is identical in both; they cancel.
-    \item The $p$-terms: $A'' \cup \{p, x\}$ (in $\sigma$ only, $\eta_1\eta_2 = +1$, $t_1$ at $p$, $t_2$ at $x$, extra element $x'$ carrying $1 + H + t_1 + t_2$) minus $A'' \cup \{p, x'\}$ (in $\tilde{\sigma}$ only, $\eta_1\eta_2 = +1$, $t_1$ at $p$, $t_2$ at $x'$, extra element $x$ carrying $1 + H + t_1 - t_2$). All factors for $v \in S' \setminus A''$ agree. Subtracting produces $+2t_2$, whose $[t_1 t_2 \mathbf{t}'']$-coefficient equals $+2\,\Psi_{S'}(A'' \cup \{p\})$.
-    \item The $y$-terms: $A'' \cup \{x', y\}$ (in $\sigma$ only, $\eta_1\eta_2 = +1$, $t_1$ at $x'$, $t_2$ at $y$, extra element $x$ carrying $1 + H - t_1 - t_2$) minus $A'' \cup \{x, y\}$ (in $\tilde{\sigma}$ only, $\eta_1\eta_2 = +1$, $t_1$ at $x$, $t_2$ at $y$, extra element $x'$ carrying $1 + H + t_1 - t_2$). All factors for $v \in S' \setminus A''$ agree. Subtracting produces $-2t_1$, whose $[t_1 t_2 \mathbf{t}'']$-coefficient equals $-2\,\Psi_{S'}(A'' \cup \{y\})$.
+    \item The $p$-terms: $A'' \cup \{p, x\}$ (in $\sigma$ only, $\eta_1\eta_2 = +1$, $t_1$ at $p$, $t_2$ at $x$, element $x' \in S \setminus A$ carrying $1 + H + t_1 + t_2$) minus $A'' \cup \{p, x'\}$ (in $\tilde{\sigma}$ only, $\eta_1\eta_2 = +1$, $t_1$ at $p$, $t_2$ at $x'$, element $x \in S \setminus A$ carrying $1 + H + t_1 - t_2$). All factors for $v \in S' \setminus (A'' \cup \{p\})$ agree. Subtracting produces $+2t_2$ times that common product, whose $[t_1 t_2 \mathbf{t}'']$-coefficient equals $+2\,\Psi_{S'}(A'' \cup \{p\})$ (with $\mathbf{t}''$ denoting the remaining $a - 2$ variables).
+    \item The $y$-terms: $A'' \cup \{x', y\}$ (in $\sigma$ only, $\eta_1\eta_2 = +1$, $t_1$ at $x'$, $t_2$ at $y$, element $x \in S \setminus A$ carrying $1 + H - t_1 - t_2$) minus $A'' \cup \{x, y\}$ (in $\tilde{\sigma}$ only, $\eta_1\eta_2 = +1$, $t_1$ at $x$, $t_2$ at $y$, element $x' \in S \setminus A$ carrying $1 + H + t_1 - t_2$). All factors for $v \in S' \setminus (A'' \cup \{y\})$ agree. Subtracting produces $-2t_1$ times that common product, whose $[t_1 t_2 \mathbf{t}'']$-coefficient equals $-2\,\Psi_{S'}(A'' \cup \{y\})$.
   \end{itemize}
   Since the merged pair $\{p, y\}$ in $\sigma_{\mathrm{m}}$ has $p < y$ ($\eta(p) = +1$, $\eta(y) = -1$), summing over $A'' \in \mathcal{T}(\sigma'')$ and dividing by $2^a$ yields $D(S, \sigma) - D(S, \tilde{\sigma}) = D(S', \sigma_{\mathrm{m}})$.
 
@@ -398,7 +398,7 @@ Combining with \eqref{eq:thm3-delta} proves \eqref{eq:thm3-sqrt} and \eqref{eq:t
 
 \subsection{Overlap Expansion and Closed Forms for \texorpdfstring{$a = 1, 2$}{a = 1, 2}}
 
-Taking the logarithm of \eqref{eq:thm3-sqrt} in $\mathcal{R}_a$ via $\ln(1 + 2X) = \sum_{m \ge 1} \frac{(-1)^{m-1} 2^m}{m} X^m$ gives
+Taking the logarithm of $P_{[n]}(\sigma; t)$ in $\mathcal{R}_a$ via $\ln(1 + 2X) = \sum_{m \ge 1} \frac{(-1)^{m-1} 2^m}{m} X^m$ gives
 \[
   \ln P_{[n]}(\sigma; t)
   = \frac{1}{2} \sum_{e=1}^{n-1} \sum_{m=1}^a \frac{(-1)^{m-1} 2^m}{m} \Bigl(\sum_{r : e \in L_r} t_r\Bigr)^m
@@ -454,9 +454,9 @@ Let $n \ge 1$, $a \ge 1$, $b = n - 2a \ge 0$, and let $\lambda = (n - r, 1^r)$ b
 
 \subsection{Hook Character Expansion and Basic Lemmas}
 
-By Pieri's rule, $\sum_{m=0}^{r'} (-1)^{r'-m} h_m e_{n-m} = s_{(r'+1, 1^{n-1-r'})} = s_{(n-r, 1^r)}$. Because $\Ind_{\Sn_m \times \Sn_{n-m}}^{\Sn_n}(\one \boxtimes \sgn)$ has Frobenius characteristic $h_m e_{n-m}$ and character $w \mapsto \sum_{A \subseteq [n],\,|A|=m} \one_{w(A)=A}\,\sgn(w|_{[n]\setminus A})$, we obtain
+By Pieri's rule, $\sum_{m=0}^{r'} (-1)^{r'-m} h_m e_{n-m} = s_{(r'+1, 1^{n-1-r'})} = s_{(n-r, 1^r)}$. Because $\Ind_{\Sn_m \times \Sn_{n-m}}^{\Sn_n}(\one \boxtimes \sgn)$ has Frobenius characteristic $h_m e_{n-m}$ and character $w \mapsto \sum_{A \subseteq [n],\,|A|=m,\,w(A)=A} \sgn(w|_{[n]\setminus A})$, we obtain
 \[
-  \chi^{(n-r, 1^r)}(w) = \sum_{m=0}^{r'} (-1)^{r'-m} \sum_{\substack{A \subseteq [n] \\ |A| = m}} \one_{w(A)=A}\,\sgn(w|_{[n]\setminus A}).
+  \chi^{(n-r, 1^r)}(w) = \sum_{m=0}^{r'} (-1)^{r'-m} \sum_{\substack{A \subseteq [n],\,|A| = m \\ w(A) = A}} \sgn(w|_{[n]\setminus A}).
 \]
 Substituting into \eqref{eq:def-E} yields
 \begin{equation}\label{eq:hook-expand}
@@ -610,7 +610,7 @@ This completes the proof of Theorem~\ref{thm:hooks}. \qed
 
 \section{Comparison with Published Tables for \texorpdfstring{$n = 8$}{n = 8}}\label{sec:rsw8}
 
-Table~\ref{tab:rsw8} compares our formulas against the published eigenvalues of $\nu_{(2^k, 1^{8-2k})}$ ($0 \le k \le 4$) in \cite[Section~5.2]{RSW2014}. Entries beyond the operator domain $k \le 4$ are marked \textnormal{N/A}. All $110$ partition-operator pairs at $n = 8$ (including the omitted valid values $(8)$ at $k = 3, 4$: $2116800, 264600$; $(7, 1)$ at $k = 3, 4$: $680400, 113400$; and $(6, 1^2)$ at $k = 3, 4$: $75600, 12600$) agree with Theorem~\ref{thm:k-reduction} and are verified in Table~\ref{tab:verify}.
+Table~\ref{tab:rsw8} compares our formulas against the published eigenvalues of $\nu_{(2^k, 1^{8-2k})}$ ($0 \le k \le 4$) in \cite[Section~5.2]{RSW2014}. Entries beyond the operator domain $k \le 4$ are marked \textnormal{N/A}. All $110$ partition-operator pairs at $n = 8$ (including the valid columns omitted from Table~\ref{tab:rsw8}: $(8)$ at $k = 3, 4$: $2116800, 264600$; $(7, 1)$ at $k = 4$: $113400$; and $(6, 1^2)$ at $k = 4$: $12600$) agree with Theorem~\ref{thm:k-reduction} and are verified in Table~\ref{tab:verify}.
 
 \begin{table}[htbp]
 \centering
@@ -641,9 +641,9 @@ We separate strictly what is proved analytically, what is checked finitely by ex
 \begin{enumerate}
   \item \textbf{Analytical proofs (Sections~\ref{sec:thm12}, \ref{sec:thm3}, and~\ref{sec:thm4}).} Theorems~\ref{thm:adj-matching}, \ref{thm:k-reduction}, \ref{thm:two-row}, and~\ref{thm:hooks} (including the sum-of-squares positivity in \eqref{eq:base-gamma} and the strict matching-level bound in \eqref{eq:thm3-pos}) are proved analytically for all parameters in their statements, without reliance on computer computation.
   \item \textbf{Exact integer/rational verifier (\texttt{scripts/verify\_zero\_float.py}).} A syntactic AST audit finds $(0, 0, 0)$ occurrences of float literals, \texttt{float()} calls, and true division (\texttt{/}), and every exponentiation operator in the script uses a provably nonnegative integer exponent; all arithmetic executes in exact Python \texttt{int} and \texttt{fractions.Fraction}. Table~\ref{tab:verify} records the finite verification domains and counts.
-  \item \textbf{High-precision numerical cross-check (\texttt{scripts/hp\_check.py}).} At 50-digit \texttt{mpmath} precision, the script compares exact integer reference values \texttt{rhs} against: (a) factorial $k$-reduction ratios for $n \in \{6, 7, 8\}$; (b) $\exp(\log\Gamma(\cdots))$ evaluations of the odd and even hook formulas for $2 \le n \le 30$, $1 \le a \le \min(\lfloor n/2 \rfloor, 6)$; (c) the rational form $\frac{5n-8}{3}\binom{n+1}{5}$ for $a = 2$, $4 \le n \le 30$; and (d) $\binom{1/2}{m} 2^m m!$ for $1 \le m \le 12$. Relative error is measured as $|\mathrm{lhs} - \mathrm{rhs}|/\max(1, |\mathrm{rhs}|)$ (all compared values are strictly positive). The observed maximum relative error is $3.60511 \times 10^{-49}$ (attained at the odd hook case $n = 29, a = 1$). This provides numerical cross-checking only, not proof of exactness.
+  \item \textbf{High-precision numerical cross-check (\texttt{scripts/hp\_check.py}).} At 50-digit \texttt{mpmath} precision, the script compares exact integer reference values \texttt{rhs} against: (a) the $k$-reduction factor times the integer base eigenvalue for selected rows at $n \in \{6, 7, 8\}$; (b) $\exp(\log\Gamma(\cdots))$ evaluations of the odd hook formula ($2 \le n \le 30$, $1 \le a \le \min(\lfloor n/2 \rfloor, 6)$) and the even hook formula (same range with $b = n - 2a \ge 1$); (c) $2(n-4)!\frac{5n-8}{3}\binom{n+1}{5}$ for $a = 2$, $4 \le n \le 30$; and (d) $\binom{1/2}{m} 2^m m!$ for $1 \le m \le 12$. Relative error is measured as $|\mathrm{lhs} - \mathrm{rhs}|/\max(1, |\mathrm{rhs}|)$ (all compared values are nonzero; the quantities in (d) equal $(-1)^{m-1}(2m-3)!!$, which are negative for even $m$). The observed maximum relative error is $3.60511 \times 10^{-49}$ (attained at the odd hook case $n = 29, a = 1$). This provides numerical cross-checking only, not proof of exactness.
   \item \textbf{Unit tests and parity checks.} \texttt{pytest -W error} executes 9 unit tests and passes. \texttt{scripts/check\_tex\_parity.py} parses the cells of Tables~\ref{tab:rsw8}, \ref{tab:verify}, and~\ref{tab:lean} directly against script outputs and \texttt{lean/audit\_axioms.log}, and checks formatting rules.
-  \item \textbf{Pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/SymmetrizedShuffling.lean}).} Built with \texttt{warningAsError = true}, no Mathlib, no \texttt{sorry}, no custom axioms, and no \texttt{native\_decide}, and rechecked independently with \texttt{lake env leanchecker} in \texttt{fresh} mode on \texttt{SymmetrizedShuffling} (exit code $0$). We explicitly state that this module does \emph{not} formalize the full representation-theoretic proofs of Theorems~\ref{thm:adj-matching} through~\ref{thm:hooks}; it formalizes only the terminal combinatorial/algebraic helper lemmas (including the binomial convolution, alternating-sum, parity-shift, adjacency order-preservation, and $a = 2$ Pascal/rational identities) and exact finite certificates listed verbatim in Table~\ref{tab:lean}.
+  \item \textbf{Pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/SymmetrizedShuffling.lean}).} Built with \texttt{warningAsError = true}, no Mathlib, no \texttt{sorry}, no custom axioms, and no \texttt{native\_decide}, and rechecked independently with \texttt{lake env leanchecker} in \texttt{fresh} mode on \texttt{SymmetrizedShuffling} (exit code $0$). We explicitly state that this module does \emph{not} formalize the full representation-theoretic proofs of Theorems~\ref{thm:adj-matching} through~\ref{thm:hooks}; it formalizes only the terminal combinatorial/algebraic helper lemmas (including the binomial convolution, alternating-sum, parity-shift, adjacency order-preservation, and $a = 2$ Pascal/rational identities) and exact finite certificates listed verbatim in Table~\ref{tab:lean} (note that the Lean Pfaffian certificates cover $t \in \{0, \dots, a\}$ for $a \in \{1, 2, 3\}$, i.e.\ $10$ cases, whereas Table~\ref{tab:verify} covers $0 \le a \le 3$, $0 \le t \le 2a$, i.e.\ $16$ cases).
 \end{enumerate}
 
 \begin{table}[htbp]
