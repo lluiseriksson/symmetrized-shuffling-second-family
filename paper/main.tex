@@ -1,0 +1,709 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Sn}{\mathfrak{S}}
+\newcommand{\oddcols}{\operatorname{oddcols}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\crno}{\operatorname{cr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ninv}{\operatorname{ninv}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\one}{\mathbf{1}}
+
+\title[Eigenvalues of the Second Symmetrized Shuffling Family]{Exact Reduction and Closed-Form Eigenvalues for the Second Symmetrized Shuffling Family on \texorpdfstring{$\mathfrak{S}_n$}{S\_n}}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $\nu_{(2^k, 1^{n-2k})} \in \mathbb{R}\Sn_n$ ($0 \le k \le \lfloor n/2 \rfloor$) be the second commuting family of symmetrized shuffling operators introduced by Reiner, Saliola, and Welker (\emph{Mem.\ Amer.\ Math.\ Soc.}\ 228 (2014), no.\ 1072, arXiv:1102.2460v2). Its simultaneous irreducible eigenmodules $U^\lambda$ are indexed by partitions $\lambda \vdash n$ and carry eigenvalues $\gamma_{(2^k, 1^{n-2k}), \lambda} = \sum_{w \in \Sn_n} \ninv_{(2^k, 1^{n-2k})}(w)\,\chi^\lambda(w)$. Problem~\texttt{prob:second-family-eigenvalues} of Reiner, Saliola, and Welker asks for more explicit formulas clarifying the nonnegativity of these eigenvalues and their vanishing unless $\oddcols(\lambda) \ge n - 2k$.
+
+We prove four theorems analytically for all $n \ge 0$ and all admissible $k$ and $\lambda$. First (Theorem~\ref{thm:adj-matching}), for the standard adjacent $j$-matching $\sigma_0$, the signed character sum $E_\lambda(\sigma_0)$ equals $2^j j!(n-2j)!$ if $\oddcols(\lambda) = n - 2j$ and $0$ otherwise. Second (Theorem~\ref{thm:k-reduction}), every $\gamma_{(2^k, 1^{n-2k}), \lambda}$ vanishes for $k < a$ ($b = \oddcols(\lambda)$, $a = (n-b)/2$) and for $k \ge a$ equals an explicit positive rational multiple of the base eigenvalue $\gamma_{(2^a, 1^b), \lambda}$, which admits the manifestly positive sum-of-squares expression $\frac{d_\lambda}{2^a n!}\sum_\sigma E_\lambda(\sigma)^2 > 0$ (hence $\gamma_{(2^k, 1^{n-2k}), \lambda} > 0 \iff k \ge a$). Third (Theorem~\ref{thm:two-row}), for every two-row partition $\lambda = (n-a, a)$ we prove an exact square-root generating function and set-partition overlap expansion for each $E_{(n-a,a)}(\sigma)$, prove strict matching-level positivity $E_{(n-a,a)}(\sigma) \ge 2^a a!(n-2a)!$ for all $n, a, \sigma$, and deduce elementary binomial closed forms for $a = 0, 1, 2$ (including $\gamma_{(2^2, 1^{n-4}), (n-2, 2)} = 2(n-4)!\frac{5n-8}{3}\binom{n+1}{5}$ for $n \ge 4$). Fourth (Theorem~\ref{thm:hooks}), for every hook partition $\lambda = (n-r, 1^r)$ we prove exact matching-level depth formulas, the Pfaffian evaluation $\Pf(J_T^{(u)}) = (-1)^{|T \cap [1, u-1]|}$, and manifestly positive closed forms for all odd hooks $a!\,b!\binom{n+1}{2a+1}$ and all even hooks $a!\,(b-1)!\binom{n}{2a+1}$.
+
+We do not claim character-free closed-form formulas for general non-hook, non-two-row partitions with $a \ge 2$. Supplementary exact verification scripts, high-precision numerical cross-checks (numerical only, not proof of exactness), and a Pure-\texttt{Init} Lean~4.36.0 development of helper lemmas and finite certificates are documented in Appendix~\ref{app:verification}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In \emph{Spectra of Symmetrized Shuffling Operators} \cite{RSW2014}, Reiner, Saliola, and Welker study operators $\nu_{\mathcal{O}} \in \mathbb{R}W$ attached to $W$-orbits $\mathcal{O}$ in the intersection lattice of a finite real reflection arrangement. In type $A_{n-1}$, with $W = \Sn_n$ acting on $[n] = \{1, \dots, n\}$, consider the orbit $\mathcal{O}_{(2^k, 1^{n-2k})}$ of set partitions of $[n]$ into $k$ disjoint pairs and $n - 2k$ singletons, for $0 \le k \le \lfloor n/2 \rfloor$. Let $\Pi_{(2^k, 1^{n-2k})}$ be the set of all such $k$-matchings $\sigma = \{I_1, \dots, I_k\}$, where each pair $I_r = \{i_r, j_r\}$ is written with $i_r < j_r$. For $w \in \Sn_n$, the noninversion matching count is
+\[
+  \ninv_{(2^k, 1^{n-2k})}(w)
+  := \#\bigl\{\sigma \in \Pi_{(2^k, 1^{n-2k})} : w(i_r) < w(j_r) \text{ for all } r = 1, \dots, k\bigr\},
+\]
+and the operator is $\nu_{(2^k, 1^{n-2k})} := \sum_{w \in \Sn_n} \ninv_{(2^k, 1^{n-2k})}(w)\,w \in \mathbb{R}\Sn_n$.
+
+Throughout, we adopt standard boundary conventions for $n = 0$: $\Sn_0 = \{\mathrm{id}\}$, the unique partition of $0$ is the empty partition $\emptyset$ (which we also identify with $(0)$ and $(0, 0)$ whenever those notations arise), $0! = 1$, and any empty product equals $1$ (in particular, the product over elementary edges in Theorem~\ref{thm:two-row} is empty and equals $1$ for $n \le 1$).
+
+Reiner, Saliola, and Welker \cite[Theorem~1.1, Proposition~5.1, Theorem~5.2]{RSW2014} prove that the operators $\{\nu_{(2^k, 1^{n-2k})}\}_{k=0}^{\lfloor n/2 \rfloor}$ pairwise commute, have only integer eigenvalues, and admit an orthogonal decomposition
+\[
+  \mathbb{R}\Sn_n = K \oplus \bigoplus_{\lambda \vdash n} U^\lambda
+\]
+such that $K$ lies in the common kernel, each $U^\lambda$ is an irreducible $\Sn_n$-module affording $\chi^\lambda$ (we note that distinct partitions are not asserted here to have distinct joint eigenvalue vectors, so $U^\lambda$ denotes a simultaneous irreducible eigenmodule rather than necessarily a maximal joint eigenspace), and $\nu_{(2^k, 1^{n-2k})}$ acts on $U^\lambda$ by the scalar (Equation~(5.2) of \cite{RSW2014}):
+\begin{equation}\label{eq:rsw-trace}
+  \gamma_{(2^k, 1^{n-2k}), \lambda}
+  = \sum_{w \in \Sn_n} \ninv_{(2^k, 1^{n-2k})}(w)\,\chi^\lambda(w).
+\end{equation}
+Let $\oddcols(\lambda)$ denote the number of odd-length columns in the Ferrers diagram of $\lambda$, and set
+\[
+  b := \oddcols(\lambda), \qquad a := \frac{n - b}{2} \in \mathbb{Z}_{\ge 0}.
+\]
+Because the column lengths sum to $n$ and share the parity of $b$, $a$ is a nonnegative integer with $2a + b = n$. In \cite[Problem~5.5]{RSW2014} (labeled \texttt{prob:second-family-eigenvalues}), the authors remark that \eqref{eq:rsw-trace} does not manifestly show either the vanishing of $\gamma_{(2^k, 1^{n-2k}), \lambda}$ when $k < a$ (equivalently $\oddcols(\lambda) < n - 2k$) or the nonnegativity of $\gamma_{(2^k, 1^{n-2k}), \lambda}$, and ask for more explicit formulas for all $\lambda \vdash n$ and $k \ge a$. (The separate question in \cite{RSW2014} of classifying general commuting families of symmetrized shuffling operators is not addressed here.)
+
+\subsection{Definitions and Main Results}
+
+For any $j$-matching $\sigma = \{I_1, \dots, I_j\} \in \Pi_{(2^j, 1^{n-2j})}$ with $I_r = \{i_r, j_r\}$ ($i_r < j_r$) and any $\lambda \vdash n$, define the \emph{signed-matching character sum}
+\begin{equation}\label{eq:def-E}
+  E_\lambda(\sigma)
+  := \sum_{w \in \Sn_n} \chi^\lambda(w) \prod_{r=1}^{j} \sgn\bigl(w(j_r) - w(i_r)\bigr),
+\end{equation}
+where $\sgn(x) = +1$ if $x > 0$, $-1$ if $x < 0$, and $0$ if $x = 0$. Write $\supp(\sigma) = \bigcup_{r=1}^j I_r$ and $U_\sigma = [n] \setminus \supp(\sigma)$. For $u \in U_\sigma$, define its \emph{nesting depth}
+\[
+  \depth_\sigma(u) := \#\bigl\{\{i, j\} \in \sigma : i < u < j\bigr\}.
+\]
+Ordering the pairs of $\sigma$ by their left endpoints $i_1 < i_2 < \dots < i_j$, the \emph{crossing number} is
+\[
+  \crno(\sigma) := \#\bigl\{(r, s) : 1 \le r < s \le j \text{ and } i_r < i_s < j_r < j_s\bigr\}.
+\]
+For $n \ge 0$ and $0 \le j \le \lfloor n/2 \rfloor$, denote the standard adjacent $j$-matching by
+\[
+  \sigma_0 = \bigl\{\{1, 2\}, \{3, 4\}, \dots, \{2j-1, 2j\}\bigr\} \in \Pi_{(2^j, 1^{n-2j})},
+\]
+with $\sigma_0 = \emptyset$ when $j = 0$.
+
+Our four main theorems, all proved analytically without computer assistance, are as follows.
+
+\begin{theorem}[Adjacent-Matching Trace Identity]\label{thm:adj-matching}
+For all integers $n \ge 0$, all $0 \le j \le \lfloor n/2 \rfloor$, and all partitions $\lambda \vdash n$,
+\[
+  E_\lambda(\sigma_0)
+  = \begin{cases}
+      2^j\,j!\,(n - 2j)! & \text{if } \oddcols(\lambda) = n - 2j, \\
+      0 & \text{otherwise.}
+    \end{cases}
+\]
+\end{theorem}
+
+\begin{theorem}[Universal $k$-Reduction and General Positivity]\label{thm:k-reduction}
+For all integers $n \ge 0$, all partitions $\lambda \vdash n$ with $b = \oddcols(\lambda)$, $a = (n - b)/2$, and $d_\lambda = \chi^\lambda(1)$, and all $0 \le k \le \lfloor n/2 \rfloor$,
+\[
+  \gamma_{(2^k, 1^{n-2k}), \lambda}
+  = \begin{cases}
+      0 & \text{if } k < a, \\[4pt]
+      \dfrac{b!}{4^{k-a}\,(k-a)!\,(b - 2(k-a))!}\,\gamma_{(2^a, 1^b), \lambda} & \text{if } k \ge a,
+    \end{cases}
+\]
+where the base eigenvalue is given purely by $a$-matchings and admits a manifestly positive sum-of-squares expression:
+\begin{equation}\label{eq:base-gamma}
+  \gamma_{(2^a, 1^b), \lambda}
+  = \frac{1}{2^a} \sum_{\sigma \in \Pi_{(2^a, 1^b)}} E_\lambda(\sigma)
+  = \frac{d_\lambda}{2^a\,n!} \sum_{\sigma \in \Pi_{(2^a, 1^b)}} E_\lambda(\sigma)^2 > 0.
+\end{equation}
+In particular, $\gamma_{(2^k, 1^{n-2k}), \lambda} > 0$ if and only if $k \ge a$, and for $\lambda = (n)$ ($a = 0$, $b = n$) we have $\gamma_{(2^k, 1^{n-2k}), (n)} = \dfrac{(n!)^2}{4^k\,k!\,(n-2k)!}$ for all $0 \le k \le \lfloor n/2 \rfloor$.
+\end{theorem}
+
+\begin{theorem}[All Two-Row Partitions]\label{thm:two-row}
+For all integers $n \ge 0$, all $0 \le a \le \lfloor n/2 \rfloor$, and every $a$-matching $\sigma = \{I_1, \dots, I_a\} \in \Pi_{(2^a, 1^{n-2a})}$, associate to each pair $I_r = \{i_r, j_r\}$ ($i_r < j_r$) the set of covered elementary edges $L_r := \{e \in [n-1] : i_r \le e < j_r\}$. Then
+\begin{align}
+  E_{(n-a, a)}(\sigma)
+  &= 2^a\,a!\,(n - 2a)!\,[t_1 \cdots t_a] \prod_{e=1}^{n-1} \Bigl(1 + 2\sum_{r : e \in L_r} t_r\Bigr)^{1/2} \label{eq:thm3-sqrt} \\
+  &= 2^a\,a!\,(n - 2a)!\,\sum_{\tau \vdash [a]} \prod_{B \in \tau} (-2)^{|B|-1}(|B|-1)!\,\Bigl|\bigcap_{r \in B} L_r\Bigr| \label{eq:thm3-overlap} \\
+  &\ge 2^a\,a!\,(n - 2a)! > 0, \label{eq:thm3-pos}
+\end{align}
+where the sum in \eqref{eq:thm3-overlap} runs over all set partitions $\tau$ of $[a]$, and equality in \eqref{eq:thm3-pos} holds for the standard adjacent matching $\sigma_0$. For $a = 1, 2$, the base eigenvalues evaluate to elementary binomial expressions:
+\begin{align*}
+  \gamma_{(2, 1^{n-2}), (n-1, 1)} &= (n - 2)!\binom{n+1}{3} \qquad (n \ge 2), \\
+  \gamma_{(2^2, 1^{n-4}), (n-2, 2)} &= 2\,(n - 4)!\Bigl(10\binom{n+1}{6} + 4\binom{n+1}{5}\Bigr) = 2\,(n - 4)!\,\frac{5n-8}{3}\binom{n+1}{5} \qquad (n \ge 4),
+\end{align*}
+and Theorem~\ref{thm:k-reduction} immediately yields $\gamma_{(2^k, 1^{n-2k}), (n-a, a)}$ for all $a \le k \le \lfloor n/2 \rfloor$.
+\end{theorem}
+
+\begin{theorem}[All Hook Partitions]\label{thm:hooks}
+Let $n \ge 1$, $a \ge 1$, and $b = n - 2a \ge 0$. For every $a$-matching $\sigma \in \Pi_{(2^a, 1^b)}$:
+\begin{enumerate}
+  \item[(i)] \textbf{Odd hooks.} For $\lambda = (b + 1, 1^{2a-1})$ (so $\oddcols(\lambda) = b$),
+  \[
+    E_\lambda(\sigma)
+    = 2^a\,(a-1)!\,b!\,(-1)^{\crno(\sigma)}\Bigl(a + \#\bigl\{u \in U_\sigma : \depth_\sigma(u) \text{ is odd}\bigr\}\Bigr),
+  \]
+  and summing over $\sigma \in \Pi_{(2^a, 1^b)}$ yields, for all $n \ge 2a$,
+  \[
+    \gamma_{(2^a, 1^b), (b+1, 1^{2a-1})} = a!\,b!\binom{n+1}{2a+1}.
+  \]
+  \item[(ii)] \textbf{Even hooks.} When $b \ge 1$ and $\lambda = (b, 1^{2a})$ (so $\oddcols(\lambda) = b$),
+  \[
+    E_\lambda(\sigma)
+    = 2^a\,a!\,(b-1)!\,(-1)^{\crno(\sigma)} \sum_{u \in U_\sigma} (-1)^{\depth_\sigma(u)},
+  \]
+  and summing over $\sigma \in \Pi_{(2^a, 1^b)}$ yields, for all $n \ge 2a + 1$,
+  \[
+    \gamma_{(2^a, 1^b), (b, 1^{2a})} = a!\,(b-1)!\binom{n}{2a+1}.
+  \]
+\end{enumerate}
+(The remaining hook $\lambda = (n)$ corresponds to $a = 0$ and is covered by Theorem~\ref{thm:k-reduction}, and all $k \ge a$ follow from Theorem~\ref{thm:k-reduction}.) Moreover, for every $u \in [n]$ and every $2a$-subset $T \subseteq [n] \setminus \{u\}$ with $t = |T \cap [1, u-1]|$, the skew-symmetric cut matrix $J_T^{(u)}$ with $(x, y)$-entry $\sgn(y - x)\,\sgn(u - x)\,\sgn(u - y)$ (for $x, y \in T$ listed in increasing order) satisfies $\Pf(J_T^{(u)}) = (-1)^t$.
+\end{theorem}
+
+\begin{remark}[Scope]\label{rem:scope}
+Theorem~\ref{thm:k-reduction} reduces \texttt{prob:second-family-eigenvalues} for every $\lambda \vdash n$ and every $k \ge a$ to the base eigenvalue $\gamma_{(2^a, 1^b), \lambda}$ and establishes strict positivity $\gamma_{(2^k, 1^{n-2k}), \lambda} > 0 \iff k \ge a$ via a sum of squares of character sums. Theorem~\ref{thm:two-row} gives explicit finite combinatorial formulas (via the square-root coefficient or set-partition overlap expansion) and strict matching-level positivity for all two-row shapes, together with elementary binomial closed forms for $a = 0, 1, 2$. Theorem~\ref{thm:hooks} gives elementary positive binomial closed forms for all hooks. We explicitly do \emph{not} claim character-free closed-form formulas for general non-hook, non-two-row partitions with $a \ge 2$ (such as $(3, 2, 1)$ at $n = 6$), nor elementary binomial evaluations of Theorem~\ref{thm:two-row} for general $a \ge 3$.
+\end{remark}
+
+\section{Proofs of Theorems~\ref{thm:adj-matching} and~\ref{thm:k-reduction}}\label{sec:thm12}
+
+\subsection{Proof of Theorem~\ref{thm:adj-matching}}
+
+For $j = 0$, $E_\lambda(\emptyset) = \sum_{w \in \Sn_n} \chi^\lambda(w) = n!\,\langle \chi^\lambda, \one \rangle$, which equals $n!$ if $\lambda = (n)$ (equivalently $\oddcols(\lambda) = n$) and $0$ otherwise.
+
+Now assume $j \ge 1$. For each $r \in [j]$, let $s_r = (2r - 1, 2r) \in \Sn_n$ swap the $r$-th pair of $\sigma_0$, and let
+\[
+  N_{\sigma_0} := \operatorname{Stab}_{\Sn_n}(\sigma_0)
+  = \bigl\{w \in \Sn_n : w(\{2p-1, 2p\}) \in \sigma_0 \text{ for all } p \in [j]\bigr\}
+  \cong (C_2 \wr \Sn_j) \times \Sn_{n-2j},
+\]
+so $|N_{\sigma_0}| = 2^j j!(n-2j)!$. For each $w \in \Sn_n$, form a directed graph $G(w)$ on $[j]$ with an edge $p \to q$ whenever $\{w(2p-1), w(2p)\} = \{2q-1, 2q\}$. Every vertex has out-degree at most $1$ and (by injectivity of $w$) in-degree at most $1$. Thus $w \in N_{\sigma_0}$ if and only if every vertex has out-degree $1$, equivalently every vertex has in-degree $1$.
+
+For $w \in \Sn_n \setminus N_{\sigma_0}$, let $r(w) \in [j]$ be the minimum vertex of in-degree $0$ in $G(w)$, and define $\Phi(w) := s_{r(w)}\,w\,s_{r(w)}$. Put $r = r(w)$.
+\begin{enumerate}
+  \item \emph{Invariance of $G(w)$ and $r(w)$.} Right-multiplication by $s_r$ preserves every unordered input block $\{2p-1, 2p\}$ ($p \in [j]$), and left-multiplication by $s_r$ preserves membership in every unordered target block $\{2q-1, 2q\} \in \sigma_0$. Thus $G(\Phi(w)) = G(w)$ and $r(\Phi(w)) = r(w)$.
+  \item \emph{Fixed-point-free involution.} Since $r(\Phi(w)) = r(w)$ and $s_r^2 = \mathrm{id}$, $\Phi(\Phi(w)) = w$. If $\Phi(w) = w$, then $w$ commutes with $s_r$, forcing $w(\{2r-1, 2r\}) = \{2r-1, 2r\}$ and contradicting that $r$ has in-degree $0$ in $G(w)$.
+  \item \emph{Character preservation.} Since $\Phi(w) = s_r w s_r^{-1}$ is conjugate to $w$, $\chi^\lambda(\Phi(w)) = \chi^\lambda(w)$.
+  \item \emph{Sign reversal.} Because $r$ has in-degree $0$, $\{w(2p-1), w(2p)\} \ne \{2r-1, 2r\}$ for every $p \in [j]$. Since $s_r$ swaps two adjacent integers, it preserves the strict order of any two distinct integers $x, y$ with $\{x, y\} \ne \{2r-1, 2r\}$, so $\sgn(s_r(y) - s_r(x)) = \sgn(y - x)$. Hence for all $p \ne r$ the $p$-th sign factor is unchanged, whereas for $p = r$ right-multiplication by $s_r$ swaps the two inputs and gives
+  \[
+    \sgn\bigl(\Phi(w)(2r) - \Phi(w)(2r-1)\bigr)
+    = \sgn\bigl(s_r(w(2r-1)) - s_r(w(2r))\bigr)
+    = -\sgn\bigl(w(2r) - w(2r-1)\bigr).
+  \]
+\end{enumerate}
+Therefore all terms with $w \notin N_{\sigma_0}$ cancel in pairs, leaving
+\[
+  E_\lambda(\sigma_0)
+  = \sum_{w \in N_{\sigma_0}} \chi^\lambda(w)\,\varepsilon_j(w),
+  \qquad
+  \varepsilon_j(w) := \prod_{r=1}^j \sgn\bigl(w(2r) - w(2r-1)\bigr).
+\]
+For $u, v \in N_{\sigma_0}$, write $v(\{2r-1, 2r\}) = \{2\pi(r)-1, 2\pi(r)\}$; the sign of $uv$ on pair $r$ is the product of the sign of $v$ on pair $r$ and the sign of $u$ on pair $\pi(r)$, so multiplying over $r \in [j]$ yields $\varepsilon_j(uv) = \varepsilon_j(u)\varepsilon_j(v)$. Thus $\varepsilon_j$ is a linear character of $N_{\sigma_0}$ equal to $-1$ on each $C_2$ generator $s_r$ and $+1$ on the block-permutation subgroup $\Sn_j$ and on $\Sn_{n-2j}$.
+
+By character orthogonality and Frobenius reciprocity,
+\[
+  E_\lambda(\sigma_0)
+  = |N_{\sigma_0}|\,\bigl\langle \chi^\lambda\big|_{N_{\sigma_0}}, \varepsilon_j \bigr\rangle_{N_{\sigma_0}}
+  = |N_{\sigma_0}|\,\bigl\langle \chi^\lambda, \Ind_{N_{\sigma_0}}^{\Sn_n} \varepsilon_j \bigr\rangle_{\Sn_n}.
+\]
+Because $\ch(\Ind_{C_2}^{\Sn_2}(\sgn)) = e_2$, the plethysm rule for wreath-product induction \cite[Chap.~I, \S 8, Ex.~1]{Macdonald1998} and the identity cited in \cite[Proposition~5.1]{RSW2014} (\cite[Exercise~7.28(b)]{Stanley1999}, \cite[Chap.~I, \S 5, Ex.~7]{Macdonald1998}) give
+\[
+  \ch\bigl(\Ind_{N_{\sigma_0}}^{\Sn_n} \varepsilon_j\bigr)
+  = h_j[e_2]\,h_{n-2j}
+  = \sum_{\substack{\mu \vdash n \\ \oddcols(\mu) = n - 2j}} s_\mu.
+\]
+Hence $\langle \chi^\lambda, \Ind_{N_{\sigma_0}}^{\Sn_n} \varepsilon_j \rangle_{\Sn_n} = \one_{\oddcols(\lambda) = n - 2j}$, completing the proof. \qed
+
+\subsection{Proof of Theorem~\ref{thm:k-reduction}}
+
+Substituting $\one_{w(i) < w(j)} = \frac{1}{2}(1 + \sgn(w(j) - w(i)))$ into \eqref{eq:rsw-trace} and expanding over all subsets $\sigma \subseteq \tau$ of a $k$-matching $\tau \in \Pi_{(2^k, 1^{n-2k})}$ gives
+\begin{align}
+  \gamma_{(2^k, 1^{n-2k}), \lambda}
+  &= \sum_{j=0}^k \frac{1}{2^k}\,|\Pi_{(2^{k-j}, 1^{n-2k})}| \sum_{\sigma \in \Pi_{(2^j, 1^{n-2j})}} E_\lambda(\sigma) \nonumber \\
+  &= \sum_{j=0}^k \frac{(n - 2j)!}{4^{k-j}\,(k-j)!\,(n - 2k)!} \cdot \frac{1}{2^j} \sum_{\sigma \in \Pi_{(2^j, 1^{n-2j})}} E_\lambda(\sigma), \label{eq:thm2-expand}
+\end{align}
+since each $j$-matching extends to $\frac{(n-2j)!}{2^{k-j}(k-j)!(n-2k)!}$ matchings of type $(2^k, 1^{n-2k})$.
+
+To show that $E_\lambda(\sigma) = 0$ for every $\sigma \in \Pi_{(2^j, 1^{n-2j})}$ whenever $\oddcols(\lambda) \ne n - 2j$, set
+\[
+  \alpha_\sigma := \sum_{w \in \Sn_n} \varepsilon_\sigma(w)\,w \in \mathbb{R}\Sn_n,
+  \qquad
+  \varepsilon_\sigma(w) := \prod_{\{i<j\}\in\sigma} \sgn\bigl(w(j) - w(i)\bigr).
+\]
+Let $N_\sigma = \operatorname{Stab}_{\Sn_n}(\sigma)$. For any $u \in N_\sigma$, substituting $w' = wu$ gives $\alpha_\sigma u = \varepsilon_\sigma(u^{-1})\alpha_\sigma = \varepsilon_\sigma(u)\alpha_\sigma$. Averaging over $u \in N_\sigma$ yields $\alpha_\sigma = \alpha_\sigma e_{\varepsilon_\sigma}$, where $e_{\varepsilon_\sigma} := \frac{1}{|N_\sigma|}\sum_{u \in N_\sigma} \varepsilon_\sigma(u)\,u$ is an idempotent in $\mathbb{R}\Sn_n$. Choosing $g \in \Sn_n$ sending $\sigma_0$ to $\sigma$ while preserving the internal order of each pair gives $N_\sigma = g N_{\sigma_0} g^{-1}$ and $e_{\varepsilon_\sigma} = g e_{\varepsilon_j} g^{-1}$. For any irreducible representation $\rho_\lambda$ affording $\chi^\lambda$, the idempotent $\rho_\lambda(e_{\varepsilon_\sigma})$ is conjugate to $\rho_\lambda(e_{\varepsilon_j})$, whose trace is
+\[
+  \operatorname{tr}\rho_\lambda(e_{\varepsilon_j})
+  = \frac{1}{|N_{\sigma_0}|} \sum_{u \in N_{\sigma_0}} \varepsilon_j(u)\,\chi^\lambda(u)
+  = \frac{E_\lambda(\sigma_0)}{|N_{\sigma_0}|}
+  = \one_{\oddcols(\lambda) = n - 2j}
+\]
+by Theorem~\ref{thm:adj-matching}. Since an idempotent over $\mathbb{C}$ is diagonalizable with eigenvalues in $\{0, 1\}$, trace zero forces $\rho_\lambda(e_{\varepsilon_\sigma}) = 0$, hence $\rho_\lambda(\alpha_\sigma) = 0$ and $E_\lambda(\sigma) = \operatorname{tr}\rho_\lambda(\alpha_\sigma) = 0$.
+
+In \eqref{eq:thm2-expand}, $\oddcols(\lambda) = n - 2j$ holds only for $j = a = (n - b)/2$ (with $b - 2(k-a) = n - 2k$). Thus $\gamma_{(2^k, 1^{n-2k}), \lambda} = 0$ for $k < a$, and for $k \ge a$ only $j = a$ survives, yielding the first equality in \eqref{eq:base-gamma} and the reduction formula. For $\lambda = (n)$, $a = 0$, $b = n$, and $\gamma_{(1^n), (n)} = E_{(n)}(\emptyset) = n!$.
+
+Finally, to prove the sum-of-squares identity in \eqref{eq:base-gamma}, let $V_a$ have orthonormal basis $\{e_\sigma : \sigma \in \Pi_{(2^a, 1^b)}\}$ and define $\rho(w)e_\sigma := \varepsilon_\sigma(w)\,e_{w(\sigma)}$. For any $u, w \in \Sn_n$ and any pair $\{i < j\} \in \sigma$ with $\{w(i), w(j)\} = \{i' < j'\} \in w(\sigma)$, one has $\sgn(u(j') - u(i'))\sgn(w(j) - w(i)) = \sgn(uw(j) - uw(i))$, so $\varepsilon_{w(\sigma)}(u)\varepsilon_\sigma(w) = \varepsilon_\sigma(uw)$. Thus $\rho$ is an orthogonal representation of $\Sn_n$. Set $v := \sum_{\sigma \in \Pi_{(2^a, 1^b)}} e_\sigma$, and let
+\[
+  P_\lambda := \frac{d_\lambda}{n!} \sum_{w \in \Sn_n} \chi^\lambda(w^{-1})\,\rho(w)
+\]
+be the orthogonal isotypic projector onto the $\chi^\lambda$-isotypic subspace of $V_a$. Since $\varepsilon_{w^{-1}(\sigma)}(w) = \varepsilon_\sigma(w^{-1})$ and $\chi^\lambda$ is real-valued ($\chi^\lambda(w^{-1}) = \chi^\lambda(w)$), substituting $u = w^{-1}$ yields
+\[
+  \langle P_\lambda v, e_\sigma \rangle
+  = \frac{d_\lambda}{n!} \sum_{w \in \Sn_n} \chi^\lambda(w^{-1})\,\varepsilon_{w^{-1}(\sigma)}(w)
+  = \frac{d_\lambda}{n!} \sum_{u \in \Sn_n} \chi^\lambda(u)\,\varepsilon_\sigma(u)
+  = \frac{d_\lambda}{n!}\,E_\lambda(\sigma).
+\]
+Because $P_\lambda$ is an orthogonal projection, $\langle v, P_\lambda v \rangle = \|P_\lambda v\|^2 = \sum_\sigma \langle P_\lambda v, e_\sigma \rangle^2$, which reads
+\[
+  \frac{d_\lambda}{n!} \sum_{\sigma \in \Pi_{(2^a, 1^b)}} E_\lambda(\sigma)
+  = \frac{d_\lambda^2}{(n!)^2} \sum_{\sigma \in \Pi_{(2^a, 1^b)}} E_\lambda(\sigma)^2.
+\]
+Dividing by $2^a d_\lambda / n!$ gives \eqref{eq:base-gamma}. Because $E_\lambda(\sigma_0) = 2^a a! b! > 0$ by Theorem~\ref{thm:adj-matching}, we conclude $\gamma_{(2^a, 1^b), \lambda} > 0$, and hence $\gamma_{(2^k, 1^{n-2k}), \lambda} > 0 \iff k \ge a$. \qed
+
+\section{Proof of Theorem~\ref{thm:two-row} (Two-Row Partitions)}\label{sec:thm3}
+
+Let $S$ be any finite totally ordered set of size $m$, written $S = \{s_1 < s_2 < \dots < s_m\}$, and let $\sgn_S(y, x) \in \{-1, 0, +1\}$ denote the order-comparison sign ($+1$ if $x < y$, $-1$ if $y < x$, $0$ if $x = y$). For an $a$-matching $\sigma = \{I_1, \dots, I_a\}$ on $S$ ($2a \le m$) with $I_r = \{i_r, j_r\}$ ($i_r < j_r$), let $L_r(S) := \{q \in [m-1] : i_r \le s_q < s_{q+1} \le j_r\}$ be the set of elementary edges of $S$ covered by $I_r$. Let $\mathcal{T}(\sigma) = \prod_{r=1}^a I_r$ be the set of all $2^a$ transversals $A = (a_1, \dots, a_a)$ with $a_r \in I_r$, and for $A \in \mathcal{T}(\sigma)$ define $\eta_\sigma(A) := \prod_{r=1}^a (-1)^{\one_{a_r = j_r}}$ and
+\[
+  \Psi_S(A)
+  := [t_1 \cdots t_a] \prod_{v \in S \setminus A} \Bigl(1 + \sum_{r=1}^a t_r\,\sgn_S(v, a_r)\Bigr),
+  \qquad
+  D(S, \sigma) := 2^{-a} \sum_{A \in \mathcal{T}(\sigma)} \eta_\sigma(A)\,\Psi_S(A).
+\]
+In the squarefree commutative ring $\mathcal{R}_a := \mathbb{Q}[t_1, \dots, t_a]/(t_1^2, \dots, t_a^2)$, define
+\[
+  P_S(\sigma; t)
+  := \prod_{q=1}^{m-1} \Bigl(1 + 2\sum_{r : q \in L_r(S)} t_r\Bigr)^{1/2} \in \mathcal{R}_a,
+  \qquad
+  C(S, \sigma) := [t_1 \cdots t_a]\,P_S(\sigma; t),
+\]
+where $(1 + 2X)^{1/2} := \sum_{d \ge 0} \binom{1/2}{d} 2^d X^d$ terminates since every $t_r$ satisfies $t_r^2 = 0$, and the product is empty (equal to $1$) when $m \le 1$.
+
+\subsection{Reduction to Transversals}
+
+Let $\lambda = (n - a, a)$ with $0 \le a \le \lfloor n/2 \rfloor$ and $b = n - 2a$. For $w \in \Sn_n$, let $f_m(w)$ be the number of $m$-subsets of $[n]$ stabilized setwise by $w$ (with $f_{-1} = 0$). The permutation module on $m$-subsets has Frobenius characteristic $h_{n-m} h_m$ and character $f_m$. By the two-row Jacobi-Trudi identity $s_{(n-a,a)} = h_{n-a}h_a - h_{n-a+1}h_{a-1}$, we have $\chi^{(n-a, a)}(w) = f_a(w) - f_{a-1}(w)$. Substituting into \eqref{eq:def-E} on $S = [n]$ gives
+\[
+  E_{(n-a, a)}(\sigma)
+  = \sum_{A \subseteq [n],\,|A|=a} S_\sigma(A) - \sum_{A \subseteq [n],\,|A|=a-1} S_\sigma(A),
+  \qquad
+  S_\sigma(A) := \sum_{\substack{w \in \Sn_n \\ w(A) = A}} \prod_{r=1}^a \sgn\bigl(w(j_r) - w(i_r)\bigr).
+\]
+If some pair $I_r = \{i_r, j_r\}$ satisfies $I_r \cap A = \emptyset$ or $I_r \subseteq A$, then right-multiplication $w \mapsto w(i_r, j_r)$ preserves $w(A) = A$ and flips $\sgn(w(j_r) - w(i_r))$ while leaving all other factors fixed, so $S_\sigma(A) = 0$. Hence every $(a-1)$-subset vanishes, and among $a$-subsets only the transversals $A \in \mathcal{T}(\sigma)$ survive.
+
+Fix $A = \{a_1, \dots, a_a\} \in \mathcal{T}(\sigma)$ with complementary elements $b_r \in I_r \setminus \{a_r\}$, so $\sgn(w(j_r) - w(i_r)) = (-1)^{\one_{a_r = j_r}}\sgn(w(b_r) - w(a_r))$. Choosing $w$ with $w(A) = A$ chooses independently a bijection $w|_A : A \to A$ ($a!$ choices) and a bijection $w|_{[n]\setminus A} : [n] \setminus A \to [n] \setminus A$. Re-indexing the pairs by the values $w(a_r) \in A$ shows that for each fixed $w|_A$, summing over $w|_{[n]\setminus A}$ yields
+\[
+  b! \sum_{\substack{v_1, \dots, v_a \in [n]\setminus A \\ \text{distinct}}} \prod_{r=1}^a \sgn(v_r - a_r)
+  = b!\,[t_1 \cdots t_a] \prod_{v \in [n]\setminus A} \Bigl(1 + \sum_{r=1}^a t_r\,\sgn(v - a_r)\Bigr)
+  = b!\,\Psi_{[n]}(A),
+\]
+since extracting $t_1 \cdots t_a$ assigns a unique distinct $v_r \in [n] \setminus A$ to each $r \in [a]$. Multiplying by $a!$ and summing over $A \in \mathcal{T}(\sigma)$ yields
+\begin{equation}\label{eq:thm3-delta}
+  E_{(n-a, a)}(\sigma) = 2^a\,a!\,b!\,D([n], \sigma).
+\end{equation}
+
+\subsection{Proof of \texorpdfstring{$D(S, \sigma) = C(S, \sigma) \ge 1$}{D(S, sigma) = C(S, sigma) >= 1}}
+
+For an $a$-matching $\sigma$ on $S$, define its total rank-length
+\[
+  \ell_S(\sigma) := \sum_{\{i < j\} \in \sigma} \bigl(\operatorname{rank}_S(j) - \operatorname{rank}_S(i)\bigr),
+\]
+where $\operatorname{rank}_S(s_q) = q$. We prove $D(S, \sigma) = C(S, \sigma) \ge 1$ by lexicographic induction on $(|S|, \ell_S(\sigma))$.
+
+When $a = 0$ ($\sigma = \emptyset$), both $D(S, \emptyset)$ and $C(S, \emptyset)$ equal $1$ (covering $|S| \le 1$ as well). Assume now that $a \ge 1$. Let $x$ be the \emph{rightmost} (largest) left endpoint of any pair in $\sigma$, write its pair as $I_r = \{x, y\}$ ($x < y$), and let $x'$ be the immediate successor of $x$ in $S$ (which exists because $x < y \in S$). By maximality of $x$, $x'$ is not the left endpoint of any pair in $\sigma$. Thus exactly one of three cases holds.
+
+\medskip
+\noindent\textbf{Case (i): $x' = y$ (adjacent pair).}
+Put $S' = S \setminus \{x, y\}$ and $\sigma' = \sigma \setminus \{I_r\}$, so $|S'| = |S| - 2 < |S|$.
+\begin{itemize}
+  \item \emph{For $D$:} Fix $A' \in \mathcal{T}(\sigma')$ and expand $[t_r]$ in $\Psi_S(A' \cup \{a_r\})$ by choosing the element $v \in S \setminus (A' \cup \{a_r\})$ carrying $t_r$. For any $v \in S' \setminus A'$, consecutiveness of $x, y$ gives $\sgn_S(v, x) = \sgn_S(v, y)$, so the terms $a_r = x$ ($\eta_r = +1$) and $a_r = y$ ($\eta_r = -1$) cancel. The unique surviving choice is $v = b_r \in \{x, y\} \setminus \{a_r\}$: for $a_r = x$ we obtain $(+1)\sgn_S(y, x) = +1$, and for $a_r = y$ we obtain $(-1)\sgn_S(x, y) = +1$. Thus $D(S, \sigma) = D(S', \sigma')$.
+  \item \emph{For $C$:} The variable $t_r$ appears only on the single edge $e = (x, y)$, carrying $(1 + 2L + 2t_r)^{1/2}$, where $L$ is the sum of $t_s$ ($s \ne r$) covering $e$. Since $t_r^2 = 0$, $[t_r](1 + 2L + 2t_r)^{1/2} = (1 + 2L)^{-1/2}$. If $x > \min S$ and $y < \max S$, the two neighboring edges $(x^-, x)$ and $(y, y^+)$ also carry $L$, so multiplying by $(1 + 2L)^{-1/2}$ merges them into the single edge $(x^-, y^+)$ of $S'$ carrying $L$. If $x = \min S$ or $y = \max S$, then $L = 0$, $(1 + 2L)^{-1/2} = 1$, and deleting $x, y$ drops the boundary edge(s) carrying $0$. In all subcases, $C(S, \sigma) = C(S', \sigma')$.
+\end{itemize}
+By induction, $D(S, \sigma) = C(S, \sigma) \ge 1$.
+
+\medskip
+\noindent\textbf{Case (ii): $x'$ is unmatched.}
+Since $x' \ne y$ and $x'$ is the immediate successor of $x$, we have $x < x' < y$. Let $\tau := (\sigma \setminus \{I_r\}) \cup \{\{x', y\}\}$, $S' := S \setminus \{x, x'\}$, and $\sigma' := \sigma \setminus \{I_r\}$. Note that $\ell_S(\tau) = \ell_S(\sigma) - 1 < \ell_S(\sigma)$ (with $|S|$ unchanged) and $|S'| = |S| - 2 < |S|$. We show
+\[
+  D(S, \sigma) = D(S, \tau) + D(S', \sigma')
+  \qquad\text{and}\qquad
+  C(S, \sigma) = C(S, \tau) + C(S', \sigma').
+\]
+\begin{itemize}
+  \item \emph{For $D$:} Fix $A' \in \mathcal{T}(\sigma')$ and write $H := \sum_{s \ne r} t_s \sgn_S(x, a_s)$. By consecutiveness of $x, x'$, we have $\sgn_S(v, x) = \sgn_S(v, x')$ for all $v \in S'$, and $\sgn_S(x', x) = +1$, $\sgn_S(x, x') = -1$. In $2^a(D(S, \sigma) - D(S, \tau))$:
+  \begin{itemize}
+    \item The transversals selecting $a_r = y$ ($\eta_r = -1$ in both $\sigma$ and $\tau$) yield the same subset $A = A' \cup \{y\}$. The extra element in $S \setminus A$ is $x$ for $\sigma$ (carrying $1 + H - t_r$, since $\sgn_S(x, y) = -1$) and $x'$ for $\tau$ (carrying $1 + H - t_r$, since $\sgn_S(x', y) = -1$); all factors for $v \in S' \setminus A'$ agree. Thus they cancel.
+    \item The transversal $A' \cup \{x\}$ (in $\sigma$ only, $\eta_r = +1$, extra element $x'$ carrying $1 + H + t_r$) minus $A' \cup \{x'\}$ (in $\tau$ only, $\eta_r = +1$, extra element $x$ carrying $1 + H - t_r$) leaves all $v \in S' \setminus A'$ identical and contributes $+2t_r$, whose $[t_1 \cdots t_a]$-coefficient is $2\,\Psi_{S'}(A')$.
+  \end{itemize}
+  Summing over $A' \in \mathcal{T}(\sigma')$ and dividing by $2^a$ gives $D(S, \sigma) - D(S, \tau) = D(S', \sigma')$.
+  \item \emph{For $C$:} The products $P_S(\sigma; t)$ and $P_S(\tau; t)$ agree on every elementary edge except $e = (x, x')$, where $\sigma$ carries $(1 + 2L + 2t_r)^{1/2}$ and $\tau$ carries $(1 + 2L)^{1/2}$ (with $L$ the sum of $t_s$ for $s \ne r$ covering $e$). In $\mathcal{R}_a$,
+  \[
+    (1 + 2L + 2t_r)^{1/2} - (1 + 2L)^{1/2} = t_r\,(1 + 2L)^{-1/2}.
+  \]
+  Because $t_r F(t_r) = t_r F(0)$ in $\mathcal{R}_a$, multiplying by the remaining edge factors sets $t_r = 0$ everywhere else. Since $x'$ is unmatched, the neighboring edges $(x^-, x)$ (if $x > \min S$) and $(x', x'^+)$ also carry background sum $L$ (note $x'^+ \le y$ exists). Multiplying by $(1 + 2L)^{-1/2}$ merges them into the single edge $(x^-, x'^+)$ of $S'$ carrying $L$ when $x > \min S$, and drops $(x', x'^+)$ (with $L = 0$) when $x = \min S$. Extracting $[t_1 \cdots t_a]$ yields $C(S, \sigma) - C(S, \tau) = C(S', \sigma')$.
+\end{itemize}
+By induction, $D(S, \sigma) = D(S, \tau) + D(S', \sigma') = C(S, \tau) + C(S', \sigma') = C(S, \sigma) \ge 2 > 1$.
+
+\medskip
+\noindent\textbf{Case (iii): $x'$ is the right endpoint of another pair.}
+Since $x'$ is the right endpoint of some pair $I_q = \{p, x'\} \in \sigma$ ($q \ne r$) and $x$ is the rightmost left endpoint in $\sigma$, we must have $p < x < x' < y$. Define $\sigma'' := \sigma \setminus \{I_q, I_r\}$, $S' := S \setminus \{x, x'\}$,
+\[
+  \tilde{\sigma} := \sigma'' \cup \bigl\{\{p, x\}, \{x', y\}\bigr\},
+  \qquad
+  \sigma_{\mathrm{m}} := \sigma'' \cup \bigl\{\{p, y\}\bigr\}.
+\]
+Observe that $\ell_S(\tilde{\sigma}) = \ell_S(\sigma) - 2 < \ell_S(\sigma)$ (with $|S|$ unchanged) and $|S'| = |S| - 2 < |S|$. We prove
+\[
+  D(S, \sigma) = D(S, \tilde{\sigma}) + D(S', \sigma_{\mathrm{m}})
+  \qquad\text{and}\qquad
+  C(S, \sigma) = C(S, \tilde{\sigma}) + C(S', \sigma_{\mathrm{m}}).
+\]
+\begin{itemize}
+  \item \emph{For $D$:} Assign $t_1$ to $\{p, x'\}$ (in $\sigma$) and $\{p, x\}$ (in $\tilde{\sigma}$), and assign $t_2$ to $\{x, y\}$ (in $\sigma$) and $\{x', y\}$ (in $\tilde{\sigma}$). Fix $A'' \in \mathcal{T}(\sigma'')$, set $H := \sum_{s \notin \{q, r\}} t_s \sgn_S(x, a_s)$, and note $\sgn_S(x, p) = +1$, $\sgn_S(x, y) = -1$, $\sgn_S(x', x) = +1$, $\sgn_S(x, x') = -1$, and $\sgn_S(v, x) = \sgn_S(v, x')$ for all $v \in S'$. Comparing the four candidate subsets $A'' \cup \{a_1, a_2\}$ in $2^a(D(S, \sigma) - D(S, \tilde{\sigma}))$:
+  \begin{itemize}
+    \item $A = A'' \cup \{p, y\}$: $\eta_1\eta_2 = (+1)(-1) = -1$ in both $\sigma$ and $\tilde{\sigma}$, and $\Psi_S(A)$ is identical in both; they cancel.
+    \item $A = A'' \cup \{x, x'\}$: $\eta_1\eta_2 = (-1)(+1) = -1$ in both $\sigma$ and $\tilde{\sigma}$, and $\Psi_S(A)$ is identical in both; they cancel.
+    \item The $p$-terms: $A'' \cup \{p, x\}$ (in $\sigma$ only, $\eta_1\eta_2 = +1$, $t_1$ at $p$, $t_2$ at $x$, extra element $x'$ carrying $1 + H + t_1 + t_2$) minus $A'' \cup \{p, x'\}$ (in $\tilde{\sigma}$ only, $\eta_1\eta_2 = +1$, $t_1$ at $p$, $t_2$ at $x'$, extra element $x$ carrying $1 + H + t_1 - t_2$). All factors for $v \in S' \setminus A''$ agree. Subtracting produces $+2t_2$, whose $[t_1 t_2 \mathbf{t}'']$-coefficient equals $+2\,\Psi_{S'}(A'' \cup \{p\})$.
+    \item The $y$-terms: $A'' \cup \{x', y\}$ (in $\sigma$ only, $\eta_1\eta_2 = +1$, $t_1$ at $x'$, $t_2$ at $y$, extra element $x$ carrying $1 + H - t_1 - t_2$) minus $A'' \cup \{x, y\}$ (in $\tilde{\sigma}$ only, $\eta_1\eta_2 = +1$, $t_1$ at $x$, $t_2$ at $y$, extra element $x'$ carrying $1 + H + t_1 - t_2$). All factors for $v \in S' \setminus A''$ agree. Subtracting produces $-2t_1$, whose $[t_1 t_2 \mathbf{t}'']$-coefficient equals $-2\,\Psi_{S'}(A'' \cup \{y\})$.
+  \end{itemize}
+  Since the merged pair $\{p, y\}$ in $\sigma_{\mathrm{m}}$ has $p < y$ ($\eta(p) = +1$, $\eta(y) = -1$), summing over $A'' \in \mathcal{T}(\sigma'')$ and dividing by $2^a$ yields $D(S, \sigma) - D(S, \tilde{\sigma}) = D(S', \sigma_{\mathrm{m}})$.
+
+  \item \emph{For $C$:} Assign $t_1, t_2$ as above, and let $x^-$ and $x'^+$ be the immediate predecessor of $x$ and immediate successor of $x'$ in $S$ (both exist since $p \le x^- < x < x' < x'^+ \le y$). Let $L$ be the sum of $t_s$ ($s \notin \{q, r\}$) covering the consecutive edge $(x, x')$; then $(x^-, x)$ and $(x', x'^+)$ carry the same background sum $L$ from $\sigma''$. Partition all remaining elementary edges of $S$ into three disjoint products:
+  \begin{itemize}
+    \item $f_A(t)$: elementary edges $(s_m, s_{m+1})$ with $p \le s_m < s_{m+1} \le x^-$ (where $t_1$ is active, empty product $= 1$ if $x^- = p$);
+    \item $f_B(t)$: elementary edges $(s_m, s_{m+1})$ with $x'^+ \le s_m < s_{m+1} \le y$ (where $t_2$ is active, empty product $= 1$ if $x'^+ = y$);
+    \item $f_{\mathrm{out}}$: elementary edges with $s_{m+1} \le p$ or $y \le s_m$ (neither $t_1$ nor $t_2$ active).
+  \end{itemize}
+  Setting $s_0 := (1 + 2L)^{1/2}$, the difference of the three local edge factors $(x^-, x)$, $(x, x')$, $(x', x'^+)$ in $P_S(\sigma; t) - P_S(\tilde{\sigma}; t)$ is, in $\mathcal{R}_a$,
+  \begin{align*}
+    &(1 + 2L + 2t_1)^{1/2}(1 + 2L + 2t_2)^{1/2}\Bigl((1 + 2L + 2t_1 + 2t_2)^{1/2} - (1 + 2L)^{1/2}\Bigr) \\
+    &\qquad = \Bigl(s_0 + \frac{t_1}{s_0}\Bigr)\Bigl(s_0 + \frac{t_2}{s_0}\Bigr)\Bigl(\frac{t_1 + t_2}{s_0} - \frac{t_1 t_2}{s_0^3}\Bigr)
+            = (t_1 + t_2)\,s_0 + \frac{t_1 t_2}{s_0}.
+  \end{align*}
+  Writing the squarefree decompositions $f_A(t) = A_0 + A_1 t$ and $f_B(t) = B_0 + B_1 t$ (with coefficients in $\mathcal{R}_{a-2}$), we obtain
+  \begin{align*}
+    [t_1 t_2]\Bigl(f_A(t_1)\,f_B(t_2)\bigl((t_1 + t_2)\,s_0 + t_1 t_2/s_0\bigr)\Bigr)
+    &= (A_0 B_1 + A_1 B_0)\,s_0 + \frac{A_0 B_0}{s_0} \\
+    &= [t_{\mathrm{new}}]\Bigl(f_A(t_{\mathrm{new}})\,f_B(t_{\mathrm{new}})\,(1 + 2L + 2t_{\mathrm{new}})^{1/2}\Bigr).
+  \end{align*}
+  Since $(1 + 2L + 2t_{\mathrm{new}})^{1/2}$ is the factor of the single merged edge $(x^-, x'^+)$ in $S'$, multiplying by $f_{\mathrm{out}}$ and extracting $[\mathbf{t}'']$ yields $C(S, \sigma) - C(S, \tilde{\sigma}) = C(S', \sigma_{\mathrm{m}})$.
+\end{itemize}
+By induction, $D(S, \sigma) = D(S, \tilde{\sigma}) + D(S', \sigma_{\mathrm{m}}) = C(S, \tilde{\sigma}) + C(S', \sigma_{\mathrm{m}}) = C(S, \sigma) \ge 2 > 1$.
+
+Combining with \eqref{eq:thm3-delta} proves \eqref{eq:thm3-sqrt} and \eqref{eq:thm3-pos}.
+
+\subsection{Overlap Expansion and Closed Forms for \texorpdfstring{$a = 1, 2$}{a = 1, 2}}
+
+Taking the logarithm of \eqref{eq:thm3-sqrt} in $\mathcal{R}_a$ via $\ln(1 + 2X) = \sum_{m \ge 1} \frac{(-1)^{m-1} 2^m}{m} X^m$ gives
+\[
+  \ln P_{[n]}(\sigma; t)
+  = \frac{1}{2} \sum_{e=1}^{n-1} \sum_{m=1}^a \frac{(-1)^{m-1} 2^m}{m} \Bigl(\sum_{r : e \in L_r} t_r\Bigr)^m
+  = \sum_{\emptyset \ne B \subseteq [a]} (-2)^{|B|-1}(|B|-1)!\,\Bigl|\bigcap_{r \in B} L_r\Bigr| \prod_{r \in B} t_r,
+\]
+since $t_r^2 = 0$ leaves only $m!$ times the sum over $m$-subsets $B \subseteq [a]$ with $e \in \bigcap_{r \in B} L_r$. Exponentiating in $\mathcal{R}_a$ and extracting $[t_1 \cdots t_a]$ produces a sum over all set partitions $\tau \vdash [a]$, proving \eqref{eq:thm3-overlap}.
+
+\begin{itemize}
+  \item \textbf{Case $a = 1$.} For $\sigma = \{\{i, j\}\}$ with $d = |L_1| = j - i \in \{1, \dots, n-1\}$, \eqref{eq:thm3-overlap} gives $C([n], \sigma) = d$. Since there are $n - d$ pairs with $j - i = d$,
+  \[
+    \gamma_{(2, 1^{n-2}), (n-1, 1)}
+    = (n - 2)! \sum_{d=1}^{n-1} d(n - d)
+    = (n - 2)!\binom{n+1}{3}.
+  \]
+
+  \item \textbf{Case $a = 2$.} For $\sigma = \{I_1, I_2\} \in \Pi_{(2^2, 1^{n-4})}$ ($n \ge 4$), \eqref{eq:thm3-overlap} gives $C([n], \sigma) = |L_1|\,|L_2| - 2\,|L_1 \cap L_2|$. Set $S_1 := \sum_{\{I_1, I_2\}} |L_1|\,|L_2|$ and $S_2 := \sum_{\{I_1, I_2\}} |L_1 \cap L_2|$ over all unordered $2$-matchings of $[n]$.
+
+  For $S_2$, fixing an elementary edge $e \in [n-1]$, choosing two disjoint pairs both covering $e$ selects two left endpoints from $\{1, \dots, e\}$, two right endpoints from $\{e+1, \dots, n\}$, and pairs them in $2!$ ways; hence
+  \[
+    S_2 = 2 \sum_{e=1}^{n-1} \binom{e}{2}\binom{n-e}{2} = 2\binom{n+1}{5},
+  \]
+  since $\sum_{e=1}^{n-1}\binom{e}{2}\binom{n-e}{2} = [x^n]\frac{x^4}{(1-x)^6} = \binom{n+1}{5}$.
+
+  For $S_1$, put $h_n(u) := \sum_{v \in [n]} |v - u| = \binom{u}{2} + \binom{n+1-u}{2}$. Since $\sum_{1 \le i < j \le n} (j - i) = \binom{n+1}{3}$, inclusion-exclusion on the two endpoints of $I_1 = \{i, j\}$ ($i < j$) gives
+  \[
+    \sum_{I_2 \cap \{i, j\} = \emptyset} |L_2|
+    = \binom{n+1}{3} - \bigl(h_n(i) + h_n(j)\bigr) + (j - i).
+  \]
+  Multiplying by $j - i$ and summing over $1 \le i < j \le n$ yields (since $\sum_{i<j}(j-i)(h_n(i)+h_n(j)) = \sum_{u=1}^n h_n(u)^2$):
+  \[
+    2 S_1 = \binom{n+1}{3}^2 - \sum_{u=1}^n h_n(u)^2 + \sum_{1 \le i < j \le n} (j - i)^2.
+  \]
+  Using $\sum_{1 \le i < j \le n} (j - i)^2 = \frac{n^2(n^2 - 1)}{12}$ and $\sum_{u=1}^n h_n(u)^2 = \frac{n(n^2 - 1)(7n^2 - 8)}{60}$ (obtained from $\binom{u}{2}^2 = 6\binom{u}{4} + 6\binom{u}{3} + \binom{u}{2}$ and $\sum_{u=1}^n \binom{u}{2}\binom{n+1-u}{2} = \binom{n+2}{5}$), combining over denominator $180$ gives
+  \[
+    2 S_1
+    = \frac{n(n^2 - 1)(5n^3 - 21n^2 + 10n + 24)}{180}
+    = \frac{(n+1)n(n-1)(n-2)(n-3)(5n+4)}{180}
+    = 2\Bigl(8\binom{n+2}{6} + 2\binom{n+1}{6}\Bigr).
+  \]
+  Hence for all $n \ge 4$,
+  \[
+    S_1 - 2S_2
+    = 8\binom{n+2}{6} + 2\binom{n+1}{6} - 4\binom{n+1}{5}
+    = 10\binom{n+1}{6} + 4\binom{n+1}{5}
+    = \frac{5n - 8}{3}\binom{n+1}{5},
+  \]
+  by Pascal's identity $\binom{n+2}{6} = \binom{n+1}{6} + \binom{n+1}{5}$ and $6\binom{n+1}{6} = (n - 4)\binom{n+1}{5}$. Multiplying by $2!\,(n-4)!$ completes the proof of Theorem~\ref{thm:two-row}. \qed
+\end{itemize}
+
+\section{Proof of Theorem~\ref{thm:hooks} (All Hook Partitions)}\label{sec:thm4}
+
+Let $n \ge 1$, $a \ge 1$, $b = n - 2a \ge 0$, and let $\lambda = (n - r, 1^r)$ be a hook partition with $0 \le r \le n - 1$. Put $r' := n - 1 - r$.
+
+\subsection{Hook Character Expansion and Basic Lemmas}
+
+By Pieri's rule, $\sum_{m=0}^{r'} (-1)^{r'-m} h_m e_{n-m} = s_{(r'+1, 1^{n-1-r'})} = s_{(n-r, 1^r)}$. Because $\Ind_{\Sn_m \times \Sn_{n-m}}^{\Sn_n}(\one \boxtimes \sgn)$ has Frobenius characteristic $h_m e_{n-m}$ and character $w \mapsto \sum_{A \subseteq [n],\,|A|=m} \one_{w(A)=A}\,\sgn(w|_{[n]\setminus A})$, we obtain
+\[
+  \chi^{(n-r, 1^r)}(w) = \sum_{m=0}^{r'} (-1)^{r'-m} \sum_{\substack{A \subseteq [n] \\ |A| = m}} \one_{w(A)=A}\,\sgn(w|_{[n]\setminus A}).
+\]
+Substituting into \eqref{eq:def-E} yields
+\begin{equation}\label{eq:hook-expand}
+  E_{(n-r, 1^r)}(\sigma)
+  = \sum_{m=0}^{r'} (-1)^{r'-m} \sum_{\substack{A \subseteq [n] \\ |A| = m}} T_\sigma(A),
+  \qquad
+  T_\sigma(A) := \sum_{\substack{w \in \Sn_n \\ w(A) = A}} \sgn(w|_{[n]\setminus A}) \prod_{s=1}^a \sgn\bigl(w(j_s) - w(i_s)\bigr).
+\end{equation}
+If $|U_\sigma \setminus A| \ge 2$, choose distinct $u_1, u_2 \in U_\sigma \setminus A$; right-multiplication $w \mapsto w(u_1, u_2)$ preserves $w(A) = A$, leaves all pair signs unchanged, and reverses $\sgn(w|_{[n]\setminus A})$. Hence $T_\sigma(A) = 0$ whenever $|A \cap U_\sigma| \le b - 2$.
+
+For any bijection $w : D \to C$ between two finite totally ordered sets of the same cardinality, let $\sgn_{\mathrm{ord}}(w)$ denote the sign of the induced permutation obtained by identifying both $D$ and $C$ with $[|D|]$ via their unique order-preserving bijections.
+
+\begin{lemma}\label{lem:hook-base}
+Let $a \ge 0$, let $\sigma$ be an $a$-matching on a finite totally ordered $2a$-set $B$, let $u \notin B$ lie in a totally ordered $(2a+1)$-set $D = B \cup \{u\}$, and let $C$ be any totally ordered $(2a+1)$-set. Then
+\[
+  \sum_{w : B \xrightarrow{\sim} B} \sgn_{\mathrm{ord}}(w) \prod_{\{i<j\}\in\sigma} \sgn_B\bigl(w(j), w(i)\bigr)
+  = 2^a\,a!\,(-1)^{\crno(\sigma)}
+\]
+and
+\[
+  \sum_{w : D \xrightarrow{\sim} C} \sgn_{\mathrm{ord}}(w) \prod_{\{i<j\}\in\sigma} \sgn_C\bigl(w(j), w(i)\bigr)
+  = 2^a\,a!\,(-1)^{\crno(\sigma) + \depth_\sigma(u)}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $a = 0$, both sides equal $1$ by the empty-product convention. For $a \ge 1$, write the pairs of $\sigma$ as $(i_1, j_1), \dots, (i_a, j_a)$ with $i_1 < \dots < i_a$ and $i_s < j_s$. In the flat sequence $(i_1, j_1, \dots, i_a, j_a)$, for any $s < t$, the only possible inversions between pair $s$ and pair $t$ are $(j_s, i_t)$ and $(j_s, j_t)$: $0$ inversions if $i_s < j_s < i_t < j_t$ (disjoint), $1$ inversion $(j_s, i_t)$ if $i_s < i_t < j_s < j_t$ (crossing), and $2$ inversions $(j_s, i_t), (j_s, j_t)$ if $i_s < i_t < j_t < j_s$ (nesting). Hence the inversion count is congruent to $\crno(\sigma) \pmod 2$, so reordering $B$ from sorted order to $(i_1, j_1, \dots, i_a, j_a)$ multiplies by $(-1)^{\crno(\sigma)}$. Appending $u$ at the end adds $2a - k'_u$ inversions, where $k'_u := \#\{x \in B : x < u\}$. Each pair left of $u$ contributes $2$ to $k'_u$, each pair strictly containing $u$ contributes $1$, and each pair right of $u$ contributes $0$; thus $2a - k'_u \equiv k'_u \equiv \depth_\sigma(u) \pmod 2$.
+
+Identifying $C$ order-preservingly with $[2a+1]$ (and $B$ with $[2a]$) reduces the two sums to $(-1)^{\crno(\sigma)} E_{(1^{2a})}(\sigma_0)$ and $(-1)^{\crno(\sigma)+\depth_\sigma(u)} E_{(1^{2a+1})}(\sigma_0)$. Since $\oddcols((1^{2a})) = 0$ and $\oddcols((1^{2a+1})) = 1$, Theorem~\ref{thm:adj-matching} evaluates both to $2^a a!$.
+\end{proof}
+
+\subsection{Proof of (ii): Even Hooks \texorpdfstring{$\lambda = (b, 1^{2a})$}{lambda = (b, 1\^{}(2a))}}
+
+Here $b \ge 1$ and $r' = b - 1$. In \eqref{eq:hook-expand}, $|A| \le b - 1$, so the vanishing criterion leaves only $m = b - 1$ and $A = U_\sigma \setminus \{u\}$ ($u \in U_\sigma$). For each such $A$, $[n] \setminus A = B \cup \{u\}$ (where $B = \supp(\sigma)$) and $w|_A$ runs over all $(b-1)!$ bijections of $A$. By Lemma~\ref{lem:hook-base}, $T_\sigma(U_\sigma \setminus \{u\}) = (b-1)!\,2^a a!\,(-1)^{\crno(\sigma)+\depth_\sigma(u)}$. Summing over $u \in U_\sigma$ proves the matching-level formula for $E_{(b, 1^{2a})}(\sigma)$.
+
+\subsection{Proof of (i): Odd Hooks \texorpdfstring{$\lambda = (b+1, 1^{2a-1})$}{lambda = (b+1, 1\^{}(2a-1))}}
+
+Here $r' = b$ and $B = \supp(\sigma)$. When $b = 0$ ($\lambda = (1^{2a})$), \eqref{eq:hook-expand} contains only $m = 0$ and $A = \emptyset$, so Lemma~\ref{lem:hook-base} immediately gives $E_{(1^{2a})}(\sigma) = 2^a a!\,(-1)^{\crno(\sigma)}$, matching the stated formula since $U_\sigma = \emptyset$.
+
+Assume now that $b \ge 1$. Only subsets $A$ with $|A \cap U_\sigma| \ge b - 1$ survive in \eqref{eq:hook-expand}, giving three disjoint families:
+\begin{enumerate}
+  \item $m = b$, $A = U_\sigma$: by Lemma~\ref{lem:hook-base}, $T_\sigma(U_\sigma) = b!\,2^a a!\,(-1)^{\crno(\sigma)}$.
+  \item $m = b - 1$, $A = U_\sigma \setminus \{u\}$ ($u \in U_\sigma$): entered with sign $(-1)^{b-(b-1)} = -1$, these contribute $-(b-1)!\,2^a a!\,(-1)^{\crno(\sigma)} \sum_{u \in U_\sigma} (-1)^{\depth_\sigma(u)}$.
+  \item $m = b$, $A = (U_\sigma \setminus \{u\}) \cup \{x_s\}$ for $u \in U_\sigma$, $s \in [a]$, and endpoint $x_s \in I_s$ (with partner $y_s \in I_s \setminus \{x_s\}$).
+\end{enumerate}
+
+Fix $u \in U_\sigma$, $s \in [a]$, and $x_s \in I_s$. Set $B_u := (B \setminus \{x_s\}) \cup \{u\} = [n] \setminus A$, $\sigma' := \sigma \setminus \{I_s\}$, and $D := B_u \setminus \{y_s\} = \supp(\sigma') \cup \{u\}$. Conditioning on $p = w(x_s) \in A$, the restriction $w|_{A \setminus \{x_s\}} : A \setminus \{x_s\} \to A \setminus \{p\}$ contributes $(b-1)!$ independently of $p$. Hence $T_\sigma(A) = (b-1)!\sum_{p \in A} G(\sigma, u, x_s, p)$, where
+\[
+  G(\sigma, u, x_s, p)
+  := \sum_{w \in \Sn_{B_u}} \sgn(w)\,\varepsilon_{x_s}\,\sgn\bigl(w(y_s) - p\bigr)
+     \prod_{\{i<j\} \in \sigma'} \sgn\bigl(w(j) - w(i)\bigr),
+\]
+with $\varepsilon_{x_s} = +1$ if $x_s = i_s$ and $\varepsilon_{x_s} = -1$ if $x_s = j_s$.
+
+For $w \in \Sn_{B_u}$ with $w(y_s) = z \in B_u$, we have $\sgn(w) = (-1)^{\operatorname{pos}_{B_u}(y_s) + \operatorname{pos}_{B_u}(z)}\,\sgn_{\mathrm{ord}}(w|_D)$, where $\operatorname{pos}_{B_u}(\cdot) \in \{0, \dots, 2a-1\}$ is $0$-indexed rank in $B_u$. Applying Lemma~\ref{lem:hook-base} to $\sigma'$ on $D$ and $C_z := B_u \setminus \{z\}$ (with the value $2^{a-1}(a-1)!(-1)^{\crno(\sigma')+\depth_{\sigma'}(u)}$ independent of $z$, valid for $a = 1$ as well) gives
+\[
+  G(\sigma, u, x_s, p)
+  = 2^{a-1}(a-1)!\,(-1)^{\crno(\sigma') + \depth_{\sigma'}(u) + \operatorname{pos}_{B_u}(y_s)}\,\varepsilon_{x_s}
+    \sum_{z \in B_u} (-1)^{\operatorname{pos}_{B_u}(z)}\,\sgn(z - p).
+\]
+Set $c_p := \#\{z \in B_u : z < p\}$. Since $|B_u| = 2a$ is even, $\sum_{z \in B_u}(-1)^{\operatorname{pos}_{B_u}(z)} = 0$, so
+\[
+  \sum_{z \in B_u} (-1)^{\operatorname{pos}_{B_u}(z)}\,\sgn(z - p)
+  = -2 \sum_{q=0}^{c_p - 1} (-1)^q
+  = -2\,\one_{c_p \text{ odd}}.
+\]
+Let $r_B(x) := \#\{y \in B : y < x\}$ and $d_u := \depth_\sigma(u)$. Modulo $2$:
+\begin{itemize}
+  \item $\crno(\sigma) - \crno(\sigma') \equiv \#\{y \in B \setminus \{i_s, j_s\} : i_s < y < j_s\} = r_B(j_s) - r_B(i_s) - 1 \equiv r_B(i_s) + r_B(j_s) + 1$ (since every pair wholly inside $(i_s, j_s)$ contributes $2 \equiv 0$ and every crossing pair contributes $1$);
+  \item $\depth_{\sigma'}(u) = d_u - \one_{i_s < u < j_s} \equiv d_u + \one_{i_s < u} + \one_{j_s < u}$;
+  \item $\operatorname{pos}_{B_u}(y_s) = r_B(y_s) - \one_{x_s < y_s} + \one_{u < y_s} \equiv r_B(y_s) + \one_{x_s = i_s} + 1 + \one_{y_s < u}$.
+\end{itemize}
+Adding these three congruences with $\one_{x_s = j_s} + 1$ yields (in both cases $x_s = i_s$ and $x_s = j_s$, using $\one_{x_s = i_s} + \one_{x_s = j_s} = 1$)
+\[
+  \crno(\sigma') + \depth_{\sigma'}(u) + \operatorname{pos}_{B_u}(y_s) + \one_{x_s = j_s} + 1
+  \equiv \crno(\sigma) + d_u + r_B(x_s) + \one_{x_s < u} \pmod 2,
+\]
+and therefore
+\[
+  G(\sigma, u, x_s, p)
+  = 2^a\,(a-1)!\,(-1)^{\crno(\sigma) + d_u}\,(-1)^{r_B(x_s) + \one_{x_s < u}}\,\one_{c_p \text{ odd}}.
+\]
+
+We sum $(-1)^{r_B(x) + \one_{x < u}}\,\one_{c_p \text{ odd}}$ over all $x \in B$ and $p \in (U_\sigma \setminus \{u\}) \cup \{x\}$, splitting into $p = x$ and $p \in U_\sigma \setminus \{u\}$.
+\begin{itemize}
+  \item \emph{Terms $p = x$:} Here $c_x = r_B(x) + \one_{u < x} \equiv r_B(x) + 1 + \one_{x < u} \pmod 2$, so $(-1)^{r_B(x)+\one_{x<u}} = -(-1)^{c_x} = +1$ whenever $c_x$ is odd. Putting $k_u := \#\{x \in B : x < u\} \equiv d_u \pmod 2$,
+  \[
+    s_1(u) := \sum_{x \in B} (-1)^{r_B(x)+\one_{x<u}}\,\one_{c_x \text{ odd}}
+    = \#\bigl\{r \in \{0, \dots, 2a-1\} : r + \one_{k_u \le r} \text{ is odd}\bigr\}.
+  \]
+  When $k_u$ is even, $\{0, \dots, k_u-1\}$ contains $k_u/2$ odd integers and $\{k_u+1, \dots, 2a\}$ contains $a - k_u/2$ odd integers, totaling $a$; when $k_u$ is odd, $\{0, \dots, k_u-1\}$ contains $(k_u-1)/2$ odd integers and $\{k_u+1, \dots, 2a\}$ contains $a - (k_u+1)/2$ odd integers, totaling $a - 1$. Hence $(-1)^{d_u} s_1(u) = a(-1)^{d_u} + \one_{d_u \text{ odd}}$.
+
+  \item \emph{Terms $p \in U_\sigma \setminus \{u\}$:} Put $k_p := \#\{x \in B : x < p\} \equiv d_p \pmod 2$. From $c_p = k_p - \one_{x < p} + \one_{u < p}$ we have $\one_{c_p \text{ odd}} = \frac{1}{2}(1 - (-1)^{k_p + \one_{u<p}}(-1)^{\one_{x<p}})$. Because $\sum_{r=0}^{2a-1}(-1)^r = 0$,
+  \begin{align*}
+    \sum_{x \in B} (-1)^{r_B(x)+\one_{x<u}} &= -2\sum_{r=0}^{k_u-1}(-1)^r = -2\,\one_{k_u \text{ odd}}, \\
+    \sum_{x \in B} (-1)^{r_B(x)+\one_{x<u}+\one_{x<p}} &= -2\sum_{r=\min(k_u,k_p)}^{\max(k_u,k_p)-1}(-1)^r = -2\,\one_{k_u \not\equiv k_p}\,(-1)^{\min(k_u,k_p)}.
+  \end{align*}
+  When $k_u \not\equiv k_p \pmod 2$, both $u < p$ (where $\min(k_u, k_p) = k_u$ and $\one_{u<p} = 1$) and $p < u$ (where $\min(k_u, k_p) = k_p$ and $\one_{u<p} = 0$) give $(-1)^{k_p + \one_{u<p} + \min(k_u,k_p)} = +1$. Thus
+  \[
+    s_2(u, p) := \sum_{x \in B} (-1)^{r_B(x)+\one_{x<u}}\,\one_{c_p \text{ odd}}
+    = -\one_{k_u \text{ odd}} + \one_{k_u \not\equiv k_p}
+    = (-1)^{k_u}\,\one_{k_p \text{ odd}}
+    = (-1)^{d_u}\,\one_{d_p \text{ odd}},
+  \]
+  and hence $(-1)^{d_u} s_2(u, p) = \one_{d_p \text{ odd}}$.
+\end{itemize}
+Combining families~1, 2, and~3 and summing over $u \in U_\sigma$ ($|U_\sigma| = b$), the terms $\pm a \sum_{u \in U_\sigma} (-1)^{d_u}$ cancel identically:
+\[
+  E_{(b+1, 1^{2a-1})}(\sigma)
+  = 2^a\,(a-1)!\,(b-1)!\,(-1)^{\crno(\sigma)}
+    \Bigl(ab + b\sum_{p \in U_\sigma} \one_{d_p \text{ odd}}\Bigr)
+  = 2^a\,(a-1)!\,b!\,(-1)^{\crno(\sigma)}
+    \Bigl(a + \#\bigl\{u \in U_\sigma : \depth_\sigma(u) \text{ is odd}\bigr\}\Bigr).
+\]
+
+\subsection{Pfaffian Evaluation and Closed-Form Sums}
+
+Let $J_{2a}$ be the $2a \times 2a$ skew-symmetric matrix with $(p, q)$-entry $\sgn(q - p)$. By induction on $a$, $\Pf(J_0) = 1$, and for $a \ge 1$ expanding along the first row yields $\Pf(J_{2a}) = \sum_{j=2}^{2a}(-1)^{j-2}\Pf(J_{2a-2}) = \Pf(J_{2a-2}) = 1$ (since an alternating sum of odd length $2a - 1$ equals $+1$). For any $u \in [n]$ and $2a$-subset $T \subseteq [n] \setminus \{u\}$ with $t = |T \cap [1, u-1]|$, we have $J_T^{(u)} = D J_{2a} D$ where $D = \operatorname{diag}(+1^t, -1^{2a-t})$, so
+\[
+  \Pf\bigl(J_T^{(u)}\bigr) = \det(D)\,\Pf(J_{2a}) = (-1)^{2a - t} = (-1)^t.
+\]
+
+Because the inversion count of the flat pair sequence of $\sigma$ is congruent to $\crno(\sigma) \pmod 2$ (proof of Lemma~\ref{lem:hook-base}), $(-1)^{\crno(\sigma)}$ is the Pfaffian matching sign of $\sigma$. Furthermore, for any pair $\{i < j\} \in \sigma$, $\sgn(u - i)\sgn(u - j) = (-1)^{\one_{i < u < j}}$. Hence for every $2a$-subset $T \subseteq [n]$ and every $u \in [n] \setminus T$ with $t = |T \cap [1, u-1]|$,
+\[
+  \sum_{\supp(\sigma) = T} (-1)^{\crno(\sigma)} = \Pf(J_{2a}) = 1,
+  \qquad
+  \sum_{\supp(\sigma) = T} (-1)^{\crno(\sigma) + \depth_\sigma(u)} = \Pf\bigl(J_T^{(u)}\bigr) = (-1)^t.
+\]
+Grouping $(u, T)$ by $t = |T \cap [1, u-1]| \in \{0, \dots, 2a\}$ and applying Chu-Vandermonde gives $\sum_{u=1}^n \binom{u-1}{t}\binom{n-u}{2a-t} = \binom{n}{2a+1}$. Therefore, by \eqref{eq:base-gamma}:
+\begin{itemize}
+  \item \textbf{Even hooks ($b \ge 1$):}
+  \[
+    \gamma_{(2^a, 1^b), (b, 1^{2a})}
+    = a!\,(b-1)!\sum_{t=0}^{2a} (-1)^t \binom{n}{2a+1}
+    = a!\,(b-1)!\binom{n}{2a+1}.
+  \]
+  \item \textbf{Odd hooks ($b \ge 0$):} Writing $\one_{\depth_\sigma(u)\text{ odd}} = \frac{1}{2}(1 - (-1)^{\depth_\sigma(u)})$ gives
+  \[
+    \sum_{\sigma \in \Pi_{(2^a, 1^b)}} (-1)^{\crno(\sigma)}\,\#\bigl\{u \in U_\sigma : \depth_\sigma(u)\text{ odd}\bigr\}
+    = \sum_{\substack{0 \le t \le 2a \\ t \text{ odd}}} \sum_{u=1}^n \binom{u-1}{t}\binom{n-u}{2a-t}
+    = a\binom{n}{2a+1}.
+  \]
+  Adding $\sum_\sigma (-1)^{\crno(\sigma)} = \binom{n}{2a}$ times $a$ yields
+  \[
+    \gamma_{(2^a, 1^b), (b+1, 1^{2a-1})}
+    = (a-1)!\,b!\Bigl(a\binom{n}{2a} + a\binom{n}{2a+1}\Bigr)
+    = a!\,b!\binom{n+1}{2a+1}.
+  \]
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:hooks}. \qed
+
+\section{Comparison with Published Tables for \texorpdfstring{$n = 8$}{n = 8}}\label{sec:rsw8}
+
+Table~\ref{tab:rsw8} compares our formulas against the published eigenvalues of $\nu_{(2^k, 1^{8-2k})}$ ($0 \le k \le 4$) in \cite[Section~5.2]{RSW2014}. Entries beyond the operator domain $k \le 4$ are marked \textnormal{N/A}. All $110$ partition-operator pairs at $n = 8$ (including the omitted valid values $(8)$ at $k = 3, 4$: $2116800, 264600$; $(7, 1)$ at $k = 3, 4$: $680400, 113400$; and $(6, 1^2)$ at $k = 3, 4$: $75600, 12600$) agree with Theorem~\ref{thm:k-reduction} and are verified in Table~\ref{tab:verify}.
+
+\begin{table}[htbp]
+\centering
+\caption{Base eigenvalues $\gamma_{(2^a, 1^b), \lambda}$ and $k$-reduced eigenvalues for selected partitions of $n = 8$ ($0 \le k \le 4$), matching \cite[Section~5.2]{RSW2014}. Entries with $k > 4$ are marked N/A.}\label{tab:rsw8}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$\lambda$ & $(a, b)$ & $k = a$ & $k = a+1$ & $k = a+2$ & Closed Form & Theorem \\
+\midrule
+$(8)$ & $(0, 8)$ & $40320$ & $564480$ & $2116800$ & $8!$ & Thm.~\ref{thm:k-reduction} \\
+$(7, 1)$ & $(1, 6)$ & $60480$ & $453600$ & $680400$ & $1!\,6!\binom{9}{3}$ & Thm.~\ref{thm:hooks}(i) \\
+$(6, 1^2)$ & $(1, 6)$ & $6720$ & $50400$ & $75600$ & $1!\,5!\binom{8}{3}$ & Thm.~\ref{thm:hooks}(ii) \\
+$(6, 2)$ & $(2, 4)$ & $64512$ & $193536$ & $48384$ & $2\cdot 4!\cdot\frac{32}{3}\binom{9}{5}$ & Thm.~\ref{thm:two-row} \\
+$(5, 1^3)$ & $(2, 4)$ & $6048$ & $18144$ & $4536$ & $2!\,4!\binom{9}{5}$ & Thm.~\ref{thm:hooks}(i) \\
+$(4, 1^4)$ & $(2, 4)$ & $672$ & $2016$ & $504$ & $2!\,3!\binom{8}{5}$ & Thm.~\ref{thm:hooks}(ii) \\
+$(3, 1^5)$ & $(3, 2)$ & $432$ & $216$ & N/A & $3!\,2!\binom{9}{7}$ & Thm.~\ref{thm:hooks}(i) \\
+$(2, 1^6)$ & $(3, 2)$ & $48$ & $24$ & N/A & $3!\,1!\binom{8}{7}$ & Thm.~\ref{thm:hooks}(ii) \\
+$(1^8)$ & $(4, 0)$ & $24$ & N/A & N/A & $4!\,0!\binom{9}{9}$ & Thm.~\ref{thm:hooks}(i) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+
+\section{Verification, Computational Scope, and Lean~4.36.0 Audit}\label{app:verification}
+
+We separate strictly what is proved analytically, what is checked finitely by exact scripts, what is cross-checked numerically, and what is checked by the Lean~4.36.0 kernel:
+
+\begin{enumerate}
+  \item \textbf{Analytical proofs (Sections~\ref{sec:thm12}, \ref{sec:thm3}, and~\ref{sec:thm4}).} Theorems~\ref{thm:adj-matching}, \ref{thm:k-reduction}, \ref{thm:two-row}, and~\ref{thm:hooks} (including the sum-of-squares positivity in \eqref{eq:base-gamma} and the strict matching-level bound in \eqref{eq:thm3-pos}) are proved analytically for all parameters in their statements, without reliance on computer computation.
+  \item \textbf{Exact integer/rational verifier (\texttt{scripts/verify\_zero\_float.py}).} A syntactic AST audit finds $(0, 0, 0)$ occurrences of float literals, \texttt{float()} calls, and true division (\texttt{/}), and every exponentiation operator in the script uses a provably nonnegative integer exponent; all arithmetic executes in exact Python \texttt{int} and \texttt{fractions.Fraction}. Table~\ref{tab:verify} records the finite verification domains and counts.
+  \item \textbf{High-precision numerical cross-check (\texttt{scripts/hp\_check.py}).} At 50-digit \texttt{mpmath} precision, the script compares exact integer reference values \texttt{rhs} against: (a) factorial $k$-reduction ratios for $n \in \{6, 7, 8\}$; (b) $\exp(\log\Gamma(\cdots))$ evaluations of the odd and even hook formulas for $2 \le n \le 30$, $1 \le a \le \min(\lfloor n/2 \rfloor, 6)$; (c) the rational form $\frac{5n-8}{3}\binom{n+1}{5}$ for $a = 2$, $4 \le n \le 30$; and (d) $\binom{1/2}{m} 2^m m!$ for $1 \le m \le 12$. Relative error is measured as $|\mathrm{lhs} - \mathrm{rhs}|/\max(1, |\mathrm{rhs}|)$ (all compared values are strictly positive). The observed maximum relative error is $3.60511 \times 10^{-49}$ (attained at the odd hook case $n = 29, a = 1$). This provides numerical cross-checking only, not proof of exactness.
+  \item \textbf{Unit tests and parity checks.} \texttt{pytest -W error} executes 9 unit tests and passes. \texttt{scripts/check\_tex\_parity.py} parses the cells of Tables~\ref{tab:rsw8}, \ref{tab:verify}, and~\ref{tab:lean} directly against script outputs and \texttt{lean/audit\_axioms.log}, and checks formatting rules.
+  \item \textbf{Pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/SymmetrizedShuffling.lean}).} Built with \texttt{warningAsError = true}, no Mathlib, no \texttt{sorry}, no custom axioms, and no \texttt{native\_decide}, and rechecked independently with \texttt{lake env leanchecker} in \texttt{fresh} mode on \texttt{SymmetrizedShuffling} (exit code $0$). We explicitly state that this module does \emph{not} formalize the full representation-theoretic proofs of Theorems~\ref{thm:adj-matching} through~\ref{thm:hooks}; it formalizes only the terminal combinatorial/algebraic helper lemmas (including the binomial convolution, alternating-sum, parity-shift, adjacency order-preservation, and $a = 2$ Pascal/rational identities) and exact finite certificates listed verbatim in Table~\ref{tab:lean}.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact finite verification counts produced by \texttt{scripts/verify\_zero\_float.py} (AST audit: $(0, 0, 0)$).}\label{tab:verify}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Finite verification domain & Count \\
+\midrule
+Theorem~\ref{thm:adj-matching} cases and full involutions on $\Sn_n \setminus N_{\sigma_0}$ ($0 \le n \le 6$) & $92$ \\
+Theorem~\ref{thm:k-reduction} cases over all $\lambda \vdash n$ and $0 \le k \le \lfloor n/2 \rfloor$ ($0 \le n \le 6$) & $92$ \\
+Published $n = 8$ $k$-reduction checks against \cite[Section~5.2]{RSW2014} & $110$ \\
+Theorem~\ref{thm:two-row} direct matching evaluations ($0 \le n \le 6$; minimum value $1$) & $120$ \\
+Theorem~\ref{thm:two-row} \eqref{eq:thm3-sqrt}$=$\eqref{eq:thm3-overlap} checks for $(n, a) \in \{(7,3),(8,3),(8,4)\}$ (all $\ge 1$) & $630$ \\
+Theorem~\ref{thm:two-row} explicit $a = 2$ closed-form checks ($4 \le n \le 10$) & $7$ \\
+Theorem~\ref{thm:hooks} direct matching-level hook evaluations ($2 \le n \le 6$) & $207$ \\
+Pfaffian cut-matrix evaluations $\Pf(J_T^{(u)}) = (-1)^t$ ($0 \le a \le 3$, $0 \le t \le 2a$) & $16$ \\
+Hook binomial convolution checks ($2 \le n \le 10$, one per nontrivial hook shape) & $45$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Verbatim list of all $69$ declarations audited in \texttt{lean/audit\_axioms.log} (Pure-\texttt{Init} Lean~4.36.0, fresh \texttt{leanchecker} exit $0$).}\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}r@{}}
+\toprule
+Group & Declarations (verbatim) & Count \\
+\midrule
+Pure-\texttt{Init} binomial API & \texttt{binom\_zero\_right}, \texttt{binom\_zero\_succ}, \texttt{binom\_succ\_succ}, \texttt{binom\_one\_right}, \texttt{binom\_eq\_zero\_of\_lt}, \texttt{binom\_succ\_right\_eq} & $6$ \\
+Thm.~\ref{thm:adj-matching} involution lemmas & \texttt{adjSwap\_involutive}, \texttt{adjSwap\_preserves\_lt}, \texttt{adjSwap\_sgn\_neg}, \texttt{adjSwap\_pair\_iff} & $4$ \\
+Thm.~\ref{thm:two-row} algebraic lemmas & \texttt{sgn\_diff\_step}, \texttt{caseB\_squarefree\_cancel}, \texttt{two\_row\_a2\_pascal\_eq}, \texttt{two\_row\_a2\_rational\_eq}, \texttt{two\_row\_a1\_sum\_eq\_choose} & $5$ \\
+Thm.~\ref{thm:hooks} combinatorial lemmas & \texttt{binomConv\_succ}, \texttt{binomConv\_eq\_choose}, \texttt{altSum\_odd\_len}, \texttt{count\_odd\_le\_2a}, \texttt{odd\_hook\_binom\_sum}, \texttt{even\_hook\_binom\_sum}, \texttt{parity\_shift\_odd\_count}, \texttt{pfaffian\_cut\_parity} & $8$ \\
+Certificates: matching \& hooks & \texttt{cert\_matchCount\_6\_3}, \texttt{cert\_matchCount\_8\_4}, \texttt{cert\_odd\_hook\_3\_1}, \texttt{cert\_odd\_hook\_4\_1}, \texttt{cert\_odd\_hook\_5\_1}, \texttt{cert\_odd\_hook\_5\_2}, \texttt{cert\_odd\_hook\_6\_2}, \texttt{cert\_odd\_hook\_7\_3}, \texttt{cert\_odd\_hook\_8\_3}, \texttt{cert\_odd\_hook\_8\_4}, \texttt{cert\_even\_hook\_3\_1}, \texttt{cert\_even\_hook\_4\_1}, \texttt{cert\_even\_hook\_5\_1}, \texttt{cert\_even\_hook\_5\_2}, \texttt{cert\_even\_hook\_6\_2}, \texttt{cert\_even\_hook\_7\_3}, \texttt{cert\_even\_hook\_8\_3} & $17$ \\
+Certificates: $a=2$ \& Pfaffians & \texttt{cert\_two\_row\_a2\_4}, \texttt{cert\_two\_row\_a2\_5}, \texttt{cert\_two\_row\_a2\_6}, \texttt{cert\_two\_row\_a2\_7}, \texttt{cert\_two\_row\_a2\_8}, \texttt{cert\_pfaffian\_J2\_0}, \texttt{cert\_pfaffian\_J2\_1}, \texttt{cert\_pfaffian\_J4\_0}, \texttt{cert\_pfaffian\_J4\_1}, \texttt{cert\_pfaffian\_J4\_2}, \texttt{cert\_pfaffian\_J4\_3}, \texttt{cert\_pfaffian\_J6\_0}, \texttt{cert\_pfaffian\_J6\_1}, \texttt{cert\_pfaffian\_J6\_2}, \texttt{cert\_pfaffian\_J6\_3} & $15$ \\
+Certificates: $\sqrt{1+2X}$ GF & \texttt{cert\_sqrt\_edge\_4\_cross}, \texttt{cert\_sqrt\_edge\_4\_nest}, \texttt{cert\_sqrt\_edge\_5\_32}, \texttt{cert\_sqrt\_edge\_6\_cross}, \texttt{cert\_sqrt\_edge\_6\_nest}, \texttt{cert\_sqrt\_edge\_7\_cross}, \texttt{cert\_sqrt\_edge\_8\_cross}, \texttt{cert\_sqrt\_edge\_8\_nest}, \texttt{cert\_sqrtCoeff\_0}, \texttt{cert\_sqrtCoeff\_1}, \texttt{cert\_sqrtCoeff\_2}, \texttt{cert\_sqrtCoeff\_3}, \texttt{cert\_sqrtCoeff\_4}, \texttt{cert\_sqrtCoeff\_5} & $14$ \\
+\midrule
+\textbf{Total audited} & \textbf{31 none, 8 \texttt{[propext]}, 10 \texttt{[propext, Quot.sound]}, 20 \texttt{[propext, Classical.choice, Quot.sound]}} & \textbf{69} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Macdonald1998}
+I.~G.~Macdonald,
+\emph{Symmetric Functions and Hall Polynomials},
+2nd ed., Oxford University Press, 1998.
+
+\bibitem{RSW2014}
+V.~Reiner, F.~Saliola, and V.~Welker,
+\emph{Spectra of Symmetrized Shuffling Operators},
+Mem.\ Amer.\ Math.\ Soc.\ \textbf{228} (2014), no.\ 1072, arXiv:1102.2460v2.
+
+\bibitem{Stanley1999}
+R.~P.~Stanley,
+\emph{Enumerative Combinatorics, Vol.~2},
+Cambridge University Press, 1999.
+
+\end{thebibliography}
+
+\end{document}

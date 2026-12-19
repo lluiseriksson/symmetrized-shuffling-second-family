@@ -1,0 +1,11 @@
+name = "symmetrized_shuffling"
+defaultTargets = ["SymmetrizedShuffling", "AuditAxioms"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "SymmetrizedShuffling"
+
+[[lean_lib]]
+name = "AuditAxioms"

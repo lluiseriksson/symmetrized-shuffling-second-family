@@ -1,0 +1,69 @@
+'SymmetrizedShuffling.binom_zero_right' does not depend on any axioms
+'SymmetrizedShuffling.binom_zero_succ' does not depend on any axioms
+'SymmetrizedShuffling.binom_succ_succ' does not depend on any axioms
+'SymmetrizedShuffling.binom_one_right' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.binom_eq_zero_of_lt' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.binom_succ_right_eq' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.adjSwap_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.adjSwap_preserves_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.adjSwap_sgn_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.adjSwap_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.sgn_diff_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.caseB_squarefree_cancel' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.binomConv_succ' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.binomConv_eq_choose' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.altSum_odd_len' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.count_odd_le_2a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.odd_hook_binom_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.even_hook_binom_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.parity_shift_odd_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.two_row_a2_pascal_eq' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.two_row_a2_rational_eq' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.two_row_a1_sum_eq_choose' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.pfaffian_cut_parity' depends on axioms: [propext, Quot.sound]
+'SymmetrizedShuffling.cert_matchCount_6_3' does not depend on any axioms
+'SymmetrizedShuffling.cert_matchCount_8_4' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_3_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_4_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_5_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_5_2' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_6_2' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_7_3' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_8_3' does not depend on any axioms
+'SymmetrizedShuffling.cert_odd_hook_8_4' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_3_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_4_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_5_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_5_2' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_6_2' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_7_3' does not depend on any axioms
+'SymmetrizedShuffling.cert_even_hook_8_3' does not depend on any axioms
+'SymmetrizedShuffling.cert_two_row_a2_4' does not depend on any axioms
+'SymmetrizedShuffling.cert_two_row_a2_5' does not depend on any axioms
+'SymmetrizedShuffling.cert_two_row_a2_6' does not depend on any axioms
+'SymmetrizedShuffling.cert_two_row_a2_7' does not depend on any axioms
+'SymmetrizedShuffling.cert_two_row_a2_8' does not depend on any axioms
+'SymmetrizedShuffling.cert_pfaffian_J2_0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J4_0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J4_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J6_0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J6_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J6_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_pfaffian_J6_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SymmetrizedShuffling.cert_sqrt_edge_4_cross' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_4_nest' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_5_32' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_6_cross' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_6_nest' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_7_cross' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_8_cross' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrt_edge_8_nest' depends on axioms: [propext]
+'SymmetrizedShuffling.cert_sqrtCoeff_0' does not depend on any axioms
+'SymmetrizedShuffling.cert_sqrtCoeff_1' does not depend on any axioms
+'SymmetrizedShuffling.cert_sqrtCoeff_2' does not depend on any axioms
+'SymmetrizedShuffling.cert_sqrtCoeff_3' does not depend on any axioms
+'SymmetrizedShuffling.cert_sqrtCoeff_4' does not depend on any axioms
+'SymmetrizedShuffling.cert_sqrtCoeff_5' does not depend on any axioms
